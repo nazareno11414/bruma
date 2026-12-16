@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 mod backend;
+mod version;
 use std::{process::Command, sync::Arc, thread};
 use tiny_http::{Header, Response, Server};
 
@@ -55,6 +56,7 @@ fn run(server: Server, host: &'static str, threads: usize) {
                         200,
                     ),
                     "/seed" => ("application/json", include_str!("seed.json").into(), 200),
+                    "/version" => ("application/json", version::status(), 200),
                     u if u.starts_with("/feed/") || u.starts_with("/search?q=") => {
                         match backend::request(u) {
                             Some(body) => ("application/json", body, 200),
