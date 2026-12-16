@@ -271,7 +271,7 @@ scrollTo(0,0)}
 async function search(q){
 q=q.trim();if(!q)return;input.value=q;view(3);let id=token;$('heading').textContent='Buscando…';$('list').replaceChildren();rows=[]
 try{let a=await youtube(q);if(id!==token)return;rows=a;$('heading').textContent='Resultados para “'+q+'”';render()}
-catch{if(id!==token)return;$('heading').textContent='No se pudo consultar YouTube.'}
+catch{if(id!==token)return;$('heading').textContent='No se pudo cargar. Puede ser tu conexión o un cambio en el servicio.'}
 if(id===token){let a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent='Ver más en YouTube ↗';$('list').append(a)}}
 $('find').onsubmit=e=>{e.preventDefault();if(mode!==4)search(input.value)}
 function sync(){

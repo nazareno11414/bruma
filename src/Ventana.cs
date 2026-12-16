@@ -33,11 +33,19 @@ class Bruma:Form {
  }
  [STAThread] static void Main(string[] args){
   if(Array.IndexOf(args,"--activate")>=0){
-   foreach(var p in Process.GetProcessesByName("Ventana")){
-    if(p.MainWindowTitle!="Bruma")continue;
-    if(p.MainModule.FileName!=Application.ExecutablePath){MessageBox.Show("Cerrá la versión anterior de Bruma y volvé a abrir Bruma desde el escritorio. Se conservarán tus listas.","Bruma");return;}
-    var h=p.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);break;
-   }return;
+   // El puerto está en uso: o Bruma ya está abierta, o lo ocupa otro programa.
+   for(int attempt=0;attempt<10;attempt++){
+    foreach(var p in Process.GetProcessesByName("Ventana")){
+     if(p.MainWindowTitle!="Bruma")continue;
+     if(p.MainModule.FileName!=Application.ExecutablePath){MessageBox.Show("Cerrá la versión anterior de Bruma y volvé a abrir Bruma desde el escritorio. Se conservarán tus listas.","Bruma");return;}
+     var h=p.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);return;
+    }
+    // Una Bruma que recién arranca puede no tener ventana todavía.
+    if(Process.GetProcessesByName("Ventana").Length<2)break;
+    System.Threading.Thread.Sleep(300);
+   }
+   MessageBox.Show("Bruma no pudo iniciarse porque otro programa usa el puerto 38549. Cerrá ese programa y volvé a abrir Bruma.","Bruma");
+   return;
   }
   SetProcessDPIAware();Application.EnableVisualStyles();
   Application.Run(new Bruma(Array.IndexOf(args,"--probe")>=0));
@@ -80,6 +88,9 @@ class Bruma:Form {
       File.WriteAllText(Path.Combine(dir,"test.txt"),result);Close();
     };}
     w.Source=new Uri(origin);
+   }catch(WebView2RuntimeNotFoundException){
+    if(!test&&MessageBox.Show("Bruma necesita Microsoft WebView2, que no está instalado en esta PC. ¿Abrir la página de descarga?","Bruma",MessageBoxButtons.YesNo)==DialogResult.Yes)Process.Start("https://developer.microsoft.com/es-es/microsoft-edge/webview2/");
+    Close();
    }catch(Exception ex){if(!test)MessageBox.Show(ex.Message,"Bruma");Close();}
   };
  }

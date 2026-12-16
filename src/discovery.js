@@ -203,7 +203,7 @@ async function rankFor(code){
  try{let next=await feed(key);if(id!==chartId)return
  if(next!==v)showRank(key,next)
  localStorage.market=code
- }catch{if(id===chartId){marketPicker.value=last;note('No se pudo actualizar este ranking.')}}
+ }catch{if(id===chartId){marketPicker.value=last;note('No se pudo cargar. Puede ser tu conexión o un cambio en el servicio.')}}
  finally{if(id===chartId)$('ranking').removeAttribute('aria-busy')}
 }
 function repeatShelf(){
