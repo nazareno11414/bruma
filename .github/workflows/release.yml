@@ -1,0 +1,95 @@
+name: Publicar versión
+
+# Con una etiqueta v* compila, empaqueta y publica la versión.
+# A mano (workflow_dispatch) compila y deja los archivos como artefacto, sin publicar.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Rust (GNU)
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          rustup default stable-x86_64-pc-windows-gnu
+
+      - name: Comprobar herramientas
+        shell: pwsh
+        run: |
+          foreach ($tool in 'windres', 'gcc', 'cmake', 'nasm') {
+            if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+              if ($tool -eq 'nasm') { choco install nasm -y --no-progress; $env:PATH += ";C:\Program Files\NASM"; "C:\Program Files\NASM" >> $env:GITHUB_PATH }
+              else { throw "Falta $tool en el ejecutor" }
+            }
+          }
+
+      - name: Leer versión
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if (-not $version) { throw "No se pudo leer la versión de Cargo.toml" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "La etiqueta no coincide con la versión de Cargo.toml ($env:GITHUB_REF_NAME frente a v$version)"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Compilar
+        shell: pwsh
+        run: ./compilar.ps1
+
+      - name: Pruebas
+        shell: pwsh
+        run: cargo test --release --locked
+
+      - name: Empaquetar
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          Compress-Archive -Path dist\Bruma\* -DestinationPath "dist\Bruma-$env:VERSION-Windows.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$env:VERSION" instalador\bruma.iss
+          if ($LASTEXITCODE) { throw "No se pudo compilar el instalador" }
+          $files = "dist\Bruma-Setup-$env:VERSION.exe", "dist\Bruma-$env:VERSION-Windows.zip"
+          $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf) } | Set-Content dist\SHA256.txt -Encoding utf8
+          Get-Content dist\SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bruma-${{ steps.version.outputs.version }}
+          path: |
+            dist/Bruma-Setup-*.exe
+            dist/Bruma-*-Windows.zip
+            dist/SHA256.txt
+
+      - name: Publicar
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $notes = @(
+            "## Descarga"
+            ""
+            "Bajá **Bruma-Setup-$env:VERSION.exe** y abrilo. El ZIP es la versión portátil."
+            ""
+            "## Huellas SHA-256"
+            ""
+            '```'
+            (Get-Content dist\SHA256.txt)
+            '```'
+          ) -join "`n"
+          $notes | Set-Content dist\notas.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME "dist/Bruma-Setup-$env:VERSION.exe" "dist/Bruma-$env:VERSION-Windows.zip" dist/SHA256.txt --title "Bruma $env:VERSION" --notes-file dist/notas.md
