@@ -1,0 +1,140 @@
+# Bruma
+
+Un reproductor de música para Windows, liviano y sin cuentas. Mostrás las tendencias, buscás, armás tus listas y escuchás.
+
+**[⬇ Descargar Bruma para Windows](https://github.com/nazareno11414/bruma/releases/latest)**
+
+![Pantalla de inicio de Bruma](docs/captura.png)
+
+## Bruma frente a otros reproductores
+
+Mediana de seis rondas por servicio. En todas las filas, un valor menor es mejor.
+
+| Métrica | Bruma | YouTube Music | Spotify Web |
+|---|---:|---:|---:|
+| Primer texto o imagen visible | 1,50 s | 1,49 s | 2,55 s |
+| Contenido principal del inicio | 1,50 s | 2,21 s | 2,89 s |
+| Contenido principal al recargar | 0,10 s | 1,63 s | 2,41 s |
+| Primer resultado musical | 838 ms | 900 ms | 1.335 ms |
+| Memoria privada a los 6 segundos | 394 MiB | 716 MiB | 857 MiB |
+| Tiempo de CPU acumulado en los primeros 6 segundos | 4,16 s | 7,56 s | 9,83 s |
+
+Cuánto redujo Bruma el tiempo o el consumo:
+
+| Métrica | Frente a YouTube Music | Frente a Spotify Web |
+|---|---:|---:|
+| Carga del contenido principal | 32 % | 48 % |
+| Memoria privada | 45 % | 54 % |
+| Trabajo de CPU inicial | 45 % | 58 % |
+| Tiempo de búsqueda | 7 % | 37 % |
+
+Medido el 16 de diciembre de 2026 con Bruma 3.0, en un solo equipo y con las tres páginas abiertas en Chrome. El método y sus límites están en [Rendimiento en detalle](#rendimiento-en-detalle).
+
+## Cómo instalarla, paso a paso
+
+1. Entrá a la [página de descargas](https://github.com/nazareno11414/bruma/releases/latest).
+2. En "Assets", hacé clic en el archivo que empieza con **Bruma-Setup** y termina en `.exe`.
+3. Abrí el archivo descargado.
+4. Si Windows muestra un cartel azul que dice "Windows protegió su PC", hacé clic en **Más información** y después en **Ejecutar de todas formas**. Aparece porque Bruma es un proyecto nuevo y su instalador no está firmado; más abajo se explica [cómo comprobar el archivo](#cómo-comprobar-la-descarga).
+5. Seguí el instalador. No pide permisos de administrador. Si tu PC no tiene Microsoft WebView2, lo instala en el mismo paso.
+6. Abrí Bruma desde el menú Inicio.
+
+**Para actualizar:** cuando haya una versión nueva, Bruma muestra un aviso arriba. Bajá el instalador nuevo y abrilo; tus favoritos y listas se conservan.
+
+**Para desinstalar:** Configuración → Aplicaciones → Aplicaciones instaladas → Bruma → Desinstalar. Te pregunta si querés conservar tus favoritos, listas e historial.
+
+**Sin instalar:** en la misma página hay un ZIP. Descomprimilo en una carpeta y abrí `Bruma.exe`, dejando los demás archivos al lado.
+
+## Instalarla con ayuda de Claude u otra IA
+
+Si usás un asistente que puede trabajar en tu computadora (Claude Code, Claude en el escritorio u otro), copiá y pegá este pedido:
+
+```text
+Quiero instalar Bruma, un reproductor de música para Windows.
+El repositorio es https://github.com/nazareno11414/bruma
+Leé el archivo AGENTS.md del repositorio y seguí sus instrucciones para
+instalarla desde la última versión publicada. Antes de descargar o ejecutar
+cualquier cosa, decime qué vas a hacer y esperá mi confirmación.
+```
+
+Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y pedile que te guíe paso a paso.
+
+## Qué hace
+
+- Muestra las tendencias de video en Argentina y lo más escuchado en 19 países.
+- Explora por género y arma una portada que se renueva sola.
+- Busca en YouTube y reproduce con el reproductor oficial de YouTube.
+- "Mix infinito": una cola que se va completando sola.
+- Favoritos, historial y listas propias, guardados en tu PC.
+- Radios en vivo y tus propios archivos de audio, sin video.
+- Modo mini siempre visible y temporizador de apagado.
+
+Bruma no pide cuenta ni inicio de sesión, y no envía tus datos a ningún servidor del proyecto: cada copia consulta directamente a los servicios desde tu PC.
+
+## Rendimiento en detalle
+
+### Bruma de escritorio durante la reproducción
+
+En una sesión breve con WebView2 se midieron tres intervalos de unos tres segundos cada uno. La memoria es la mediana del intervalo y la CPU el promedio sobre los 12 procesadores lógicos.
+
+| Actividad | Memoria privada | CPU del equipo |
+|---|---:|---:|
+| Video de tendencias | 506 MiB | 3,06 % |
+| Video del ranking | 517 MiB | 1,74 % |
+| Radio sin video | 453 MiB | 0,68 % |
+
+Estas mediciones corresponden solo a Bruma de escritorio; no hay pruebas equivalentes de los otros reproductores.
+
+### Método y límites
+
+- **Equipo.** AMD Ryzen 5 4500, 12 procesadores lógicos y 15,8 GiB de RAM.
+- **Entorno.** Chrome 159.0.8154.59, ventana de 1366 × 768, perfiles nuevos sin iniciar sesión y sonido silenciado. Se alternó el orden de los servicios.
+- **Inicio.** La medición comenzó con Chrome abierto y, para Bruma, con su servidor local iniciado. Se observó la carga inicial durante 6 segundos y la recarga durante 4. El contenido principal se midió con LCP.
+- **Búsquedas.** Las mismas seis consultas en cada servicio, desde que se envía la consulta hasta que se ve un resultado musical.
+- **Recursos.** La memoria privada incluye los procesos de Chrome y, para Bruma, su servidor. El tiempo de CPU suma varios núcleos, por eso puede superar el tiempo transcurrido.
+- **Alcance.** Bruma incluye un catálogo inicial local, lo que explica buena parte de su ventaja al cargar. Los resultados dependen del equipo, la conexión y la caché, y pueden cambiar con cada versión de cualquiera de los tres. La prueba no evalúa catálogo, calidad de audio ni funciones.
+- **Precisión del buscador.** Al buscar Queen y Soda Stereo, Bruma mostró recopilaciones primero; los otros servicios ofrecieron canciones individuales.
+
+Material completo: [informe](docs/rendimiento/informe.md), [las 18 mediciones en CSV](docs/rendimiento/mediciones.csv) y [scripts para repetir la prueba](docs/rendimiento/scripts/).
+
+Spotify y YouTube Music son marcas de sus respectivos dueños. Se nombran solo para identificar con qué se comparó.
+
+## Requisitos
+
+- Windows 10 u 11 de 64 bits.
+- Microsoft WebView2 (viene con Windows 11 y con Windows 10 actualizado; si falta, el instalador lo agrega).
+- Conexión a internet.
+
+## Cómo comprobar la descarga
+
+Cada versión publica la huella SHA-256 de sus archivos. Para comparar, abrí PowerShell en la carpeta de descargas y ejecutá:
+
+```powershell
+Get-FileHash .\Bruma-Setup-3.0.0.exe -Algorithm SHA256
+```
+
+El resultado tiene que coincidir con el que figura en la página de la versión. Los archivos publicados los compila GitHub a partir de este código, no una computadora personal.
+
+## Aviso
+
+Bruma es un proyecto personal. No está afiliado ni respaldado por YouTube, Google, Apple, Kworb, Spotify ni por las radios que incluye.
+
+Las listas y la búsqueda se obtienen de páginas y fuentes públicas de esos servicios. Si alguno cambia, partes de Bruma pueden dejar de cargar hasta que se publique una versión nueva. La disponibilidad de cada video depende de YouTube y de su titular.
+
+## Compilar desde el código
+
+Hace falta Rust estable `x86_64-pc-windows-gnu`, MinGW-w64 (con `windres`), CMake, NASM y .NET Framework 4.
+
+```powershell
+.\compilar.ps1
+```
+
+La app queda en `dist\Bruma`. Para generar el instalador, con Inno Setup 6.3 o posterior:
+
+```powershell
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=3.0.0 instalador\bruma.iss
+```
+
+## Licencia
+
+[MIT](LICENSE). Los archivos de `runtime/` son de Microsoft y se distribuyen bajo sus propios términos (`runtime/LICENSE.txt`).
