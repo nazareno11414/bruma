@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bruma · Prueba de rendimiento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8f7ff;background:radial-gradient(1100px 630px at 18% -160px,#30224b,transparent),#101016;font-family:'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.48;--muted:#b5b2c7;--line:#353440}
+main{width:92%;max-width:1120px;margin:auto;padding:32px 0 60px}
+header,.between,.legend,.tabs,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:700;gap:9px;letter-spacing:-1px}
+header svg{color:#d2b6ff}
+.pill{background:#b4a3fe17;border:1px solid #cdbbff26;color:#e4d4ff;padding:7px 14px;border-radius:50px;font-weight:600;font-size:12px}
+h1{font-size:clamp(31px,4.8vw,54px);line-height:1.08;letter-spacing:-.053em;margin:30px 0 10px}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.7px;margin:0}
+h3{font-size:18px;margin:0 0 6px;letter-spacing:-.4px}
+p{margin:9px 0;color:var(--muted)}.quiet,small{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.box{border:1px solid var(--line);background:#1a1922;border-radius:20px;padding:24px}
+.kpis .box{padding:18px 22px;background:linear-gradient(125deg,#272332,#1c1b26)}
+.kpis strong{display:block;color:#d8beff;font-size:34px;letter-spacing:-1.35px;line-height:1.4}
+.kpis span{font-size:14px;font-weight:600}
+.tabs{justify-content:start;gap:6px;margin:20px 0;flex-wrap:wrap}
+button{border:0;border-radius:12px;background:#2b2a35;color:#dedcea;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;padding:10px 16px}
+button:hover{background:#454251}
+button[aria-pressed=true]{color:#251937;background:#d8c2ff}
+.chart{padding:2px 0}
+.track{background:#2e2d38;border-radius:8px;overflow:hidden;height:19px;position:relative}
+.bar{height:100%;border-radius:8px;transition:width .3s}
+.series{display:grid;grid-template-columns:128px 1fr 116px;align-items:center;gap:14px;margin:18px 0;font-weight:600}
+.value{text-align:right;font-variant-numeric:tabular-nums}
+#note{padding:14px 16px;border-radius:14px;background:#292336;margin-top:16px;color:#e0d4f8}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin:13px 0}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:12px 10px;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:#cac7da}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+.best{color:#d4beff;font-weight:700;background:#c8a2ff09}
+section{margin-top:28px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+summary{cursor:pointer;color:#d7c0ff;font-weight:600}
+li{color:#c3c0d1;margin:6px 0}
+.meta{margin-top:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.meta p{font-size:14px}.meta .box{padding:20px}
+footer{padding-top:24px;color:#a5a1b8;font-size:13px}
+@media(max-width:730px){main{width:94%;padding-top:15px}.box{padding:16px}.kpis,.meta{grid-template-columns:1fr;gap:9px}.kpis .box{padding:12px 16px}.kpis strong{font-size:26px}.series{grid-template-columns:94px 1fr 80px;font-size:13px;gap:9px}.tabs{gap:5px}button{font-size:13px;padding:9px 10px}h2{font-size:21px}th,td{font-size:13px}}
+@media print{body{background:white;color:#18151c;print-color-adjust:exact}main{width:100%}.box,.kpis .box{background:white}p,small,li,.quiet,th,footer{color:#514859}.tabs,details{display:none}.kpis strong,.best{color:#48287e}.box,table{break-inside:avoid}.track{background:#ddd}.pill{color:#465}}
+</style></head>
+<body>
+<main>
+<header><div class=brand><svg width=31 height=31 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=4 stroke-linecap=round><path d="M4 16v6m7-12v17m7-23v28m7-22v15m7-12v6"/></svg>Bruma <span class=pill>3.0</span></div><span class=quiet>16 de diciembre de 2026　·　Windows　·　Prueba local</span></header>
+<h1>¿Cómo rinde Bruma?</h1>
+<p>Bruma, YouTube Music y Spotify Web en el mismo equipo. Seis rondas por aplicación, con una búsqueda distinta en cada ronda.</p>
+<div class=kpis id=highlights></div>
+<div class=box>
+<div class=between><h2 id=metric></h2><span class=pill>Menos es mejor</span></div>
+<div id=tabs class=tabs></div><div class=chart id=chart></div>
+<p class=quiet id=def></p><div id=note></div>
+<details><summary>Ver las seis rondas de esta métrica</summary><div class=scroll><table id=raw></table></div><p class=quiet>Las consultas identifican las rondas. Solo la columna de búsqueda mide el tiempo de esa acción.</p></details>
+</div>
+<section><h2>Resultados de la prueba web</h2><p>Mediana de seis muestras por servicio. El mejor valor de cada fila está resaltado.</p>
+<div class=scroll><table id=all></table></div>
+<p class=quiet>Las mediciones empiezan con Chrome abierto y, para Bruma, el servidor Rust iniciado. Cada ronda usa un perfil nuevo sin iniciar sesión. La recarga usa el mismo perfil de esa ronda.</p></section>
+<section class=box><h2>Bruma de escritorio durante la reproducción</h2>
+<p>Prueba adicional en la ventana de Windows con WebView2 y un perfil de prueba. Esta sección usa el proceso real de escritorio y no forma parte de la clasificación web.</p>
+<div class=scroll><table id=native></table></div><p class=quiet id=nativeNote></p>
+</section>
+<div class=meta>
+<div class=box><h3>Qué conviene optimizar</h3><p id=why></p><p>En la próxima versión conviene cronometrar por separado el clic, la búsqueda de una versión en YouTube y el primer segundo de audio. Una búsqueda rápida no garantiza que la canción empiece enseguida.</p></div>
+<div class=box><h3>Cómo leer la comparación</h3><p>Bruma ya incluye un catálogo inicial en el equipo. Los servicios web cargan contenido externo y tienen funciones distintas. La ventaja local es parte de la experiencia, pero estos datos no aíslan el efecto de Rust.</p><p>Las cifras dependen de la conexión, la caché y los procesos del equipo. No miden calidad de sonido ni consumo durante una sesión larga.</p></div>
+</div>
+<details><summary>Método y límites</summary><ul>
+<li>Ryzen 5 4500, 12 procesadores lógicos, 15,8 GiB de RAM. Chrome 159.0.8154.59, ventana de 1366 × 768, idioma es-AR y sonido silenciado.</li>
+<li>Se abrió una instancia aislada de Chrome por aplicación y ronda. Las pruebas se hicieron de a una y se varió el orden. Los intentos abortados antes de la navegación por procesos auxiliares transitorios se repitieron.</li>
+<li>Primera navegación con 6 segundos de observación. Recarga con 4 segundos. El tiempo del contenido principal es la última medición de LCP dentro de esa ventana. No equivale a terminar de cargar todo.</li>
+<li>Se sumaron los bytes privados comprometidos de Chrome y sus hijos, más el servidor de prueba en Bruma. No equivalen a la memoria física residente. El tiempo de CPU suma el trabajo de los procesos observables, no solo el hilo de la página.</li>
+<li>Se completó el campo de búsqueda y se presionó Enter. Se midió hasta detectar el primer título de música en pantalla, con un sondeo cada 30 ms. Los resultados de Bruma pueden incluir compilados. Para Queen y Soda Stereo, por ejemplo, Bruma mostró recopilaciones y los otros dos servicios mostraron temas individuales. No se descontaron demoras de red o de autocompletar.</li>
+<li>La ventana de escritorio habitual permaneció abierta fuera del conjunto medido. No se usaron perfiles personales, cuentas privadas ni el volumen del sistema. La comparación de Spotify se limita al reproductor web.</li>
+</ul></details>
+<footer>Bruma 3.0　/　Mediciones locales · Los datos están incorporados en este archivo.</footer>
+</main>
+<script>
+const rows=[{"app": "Bruma", "round": 1, "query": "Gustavo Cerati", "date": "2026-12-16T20:30:05-03:00", "chrome": "159.0.8154.59", "cover": 381.8, "lcp": 1464, "long": 0, "fcp": 1464, "dom": 105.3, "at": 6002, "mib": 396.9, "cpu": 4.156, "blank": 188.3, "title": "Bruma · Música", "warm_cover": 53.4, "warm_lcp": 100, "warm_long": 0, "warm_fcp": 100, "warm_dom": 26.2, "warm_at": 4000.1, "warm_mib": 410.9, "search": 685.8, "track": "Gustavo Cerati - Puente"}, {"app": "Spotify", "round": 1, "query": "Gustavo Cerati", "date": "2026-12-16T20:27:55-03:00", "chrome": "159.0.8154.59", "cover": 3809.1, "lcp": 2944, "long": 498, "fcp": 2604, "dom": 1249.3, "at": 5998.6, "mib": 860.4, "cpu": 10.297, "blank": 273.1, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 2672.4, "warm_lcp": 2704, "warm_long": 203, "warm_fcp": 1836, "warm_dom": 692, "warm_at": 3992.9, "warm_mib": 1038.8, "search": 1252.5, "track": "Crimen"}, {"app": "YouTube Music", "round": 1, "query": "Gustavo Cerati", "date": "2026-12-16T20:28:07-03:00", "chrome": "159.0.8154.59", "cover": 1337, "lcp": 2452, "long": 1052, "fcp": 1604, "dom": 1596.1, "at": 6004.7, "mib": 729.1, "cpu": 8.391, "blank": 270.6, "title": "YouTube Music", "warm_cover": 894.7, "warm_lcp": 1620, "warm_long": 727, "warm_fcp": 928, "warm_dom": 909.7, "warm_at": 3987.8, "warm_mib": 887.7, "search": 899.8, "track": "Fantasma"}, {"app": "Bruma", "round": 2, "query": "Daft Punk", "date": "2026-12-16T20:30:29-03:00", "chrome": "159.0.8154.59", "cover": 433.4, "lcp": 1532, "long": 18, "fcp": 1532, "dom": 39.6, "at": 6000.4, "mib": 407.8, "cpu": 4.156, "blank": 202.6, "title": "Bruma · Música", "warm_cover": 52.7, "warm_lcp": 120, "warm_long": 0, "warm_fcp": 120, "warm_dom": 43.5, "warm_at": 4001.4, "warm_mib": 438.4, "search": 751.2, "track": "Daft Punk - Around The World"}, {"app": "Spotify", "round": 2, "query": "Daft Punk", "date": "2026-12-16T20:30:17-03:00", "chrome": "159.0.8154.59", "cover": 4036.5, "lcp": 3084, "long": 386, "fcp": 2736, "dom": 1281.2, "at": 6000, "mib": 855.2, "cpu": 10.484, "blank": 193.8, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 2378.6, "warm_lcp": 2408, "warm_long": 114, "warm_fcp": 1536, "warm_dom": 576, "warm_at": 3995.9, "warm_mib": 1008.2, "search": 1310.3, "track": "Instant Crush (feat. Julian Casablancas)"}, {"app": "YouTube Music", "round": 2, "query": "Daft Punk", "date": "2026-12-16T20:28:20-03:00", "chrome": "159.0.8154.59", "cover": 1096.7, "lcp": 1744, "long": 771, "fcp": 1228, "dom": 1338, "at": 6009.7, "mib": 679.0, "cpu": 7.094, "blank": 265.1, "title": "YouTube Music", "warm_cover": 842.1, "warm_lcp": 1876, "warm_long": 536, "warm_fcp": 1364, "warm_dom": 857.2, "warm_at": 3981.1, "warm_mib": 798.0, "search": 865.9, "track": "One More Time (Radio Edit)"}, {"app": "Bruma", "round": 3, "query": "Queen", "date": "2026-12-16T20:30:53-03:00", "chrome": "159.0.8154.59", "cover": 419.6, "lcp": 1660, "long": 18, "fcp": 1660, "dom": 41.3, "at": 6007.3, "mib": 380.3, "cpu": 4.984, "blank": 189.5, "title": "Bruma · Música", "warm_cover": 53.7, "warm_lcp": 104, "warm_long": 0, "warm_fcp": 104, "warm_dom": 22.6, "warm_at": 3998.8, "warm_mib": 401.5, "search": 1003.1, "track": "Queen - Greatest Hits (2) [1 hour 20 minutes long]"}, {"app": "Spotify", "round": 3, "query": "Queen", "date": "2026-12-16T20:31:05-03:00", "chrome": "159.0.8154.59", "cover": 3585.2, "lcp": 2828, "long": 413, "fcp": 2440, "dom": 1088.4, "at": 5997.8, "mib": 858.9, "cpu": 10.438, "blank": 190.3, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 2371.8, "warm_lcp": 2416, "warm_long": 139, "warm_fcp": 1536, "warm_dom": 479, "warm_at": 4004.7, "warm_mib": 1033.5, "search": 1587.0, "track": "Bohemian Rhapsody"}, {"app": "YouTube Music", "round": 3, "query": "Queen", "date": "2026-12-16T20:30:41-03:00", "chrome": "159.0.8154.59", "cover": null, "lcp": 2168, "long": 1134, "fcp": 1576, "dom": 1436.2, "at": 6000.3, "mib": 739.9, "cpu": 8.016, "blank": 192.4, "title": "YouTube Music", "warm_cover": 945.3, "warm_lcp": 1640, "warm_long": 736, "warm_fcp": 968, "warm_dom": 959.8, "warm_at": 3988.3, "warm_mib": 884.5, "search": 900.8, "track": "Fat Bottomed Girls"}, {"app": "Bruma", "round": 4, "query": "Dua Lipa", "date": "2026-12-16T20:28:36-03:00", "chrome": "159.0.8154.59", "cover": 170.5, "lcp": 1036, "long": 19, "fcp": 1036, "dom": 45.5, "at": 6009.9, "mib": 368.9, "cpu": 3.109, "blank": 243.9, "title": "Bruma · Música", "warm_cover": 49.6, "warm_lcp": 76, "warm_long": 0, "warm_fcp": 76, "warm_dom": 41.9, "warm_at": 4012.4, "warm_mib": 382.7, "search": 873.1, "track": "Dua Lipa - Training Season (Live from the Royal Albert Hall) [Official Performance Video]"}, {"app": "Spotify", "round": 4, "query": "Dua Lipa", "date": "2026-12-16T20:29:00-03:00", "chrome": "159.0.8154.59", "cover": 3598.2, "lcp": 2840, "long": 438, "fcp": 2488, "dom": 1093, "at": 6004.3, "mib": 797.7, "cpu": 9.359, "blank": 268.1, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 2319.2, "warm_lcp": 2344, "warm_long": 136, "warm_fcp": 1524, "warm_dom": 562.7, "warm_at": 4005, "warm_mib": 1006.4, "search": 1325.1, "track": "No Lie"}, {"app": "YouTube Music", "round": 4, "query": "Dua Lipa", "date": "2026-12-16T20:28:48-03:00", "chrome": "159.0.8154.59", "cover": 1188, "lcp": 2280, "long": 884, "fcp": 1448, "dom": 1473.1, "at": 6001.4, "mib": 705.5, "cpu": 7.062, "blank": 268.7, "title": "YouTube Music", "warm_cover": 807.2, "warm_lcp": 1560, "warm_long": 674, "warm_fcp": 828, "warm_dom": 823.2, "warm_at": 3981.2, "warm_mib": 862.9, "search": 929.1, "track": "Go Easy"}, {"app": "Bruma", "round": 5, "query": "Soda Stereo", "date": "2026-12-16T20:29:38-03:00", "chrome": "159.0.8154.59", "cover": 226, "lcp": 1188, "long": 0, "fcp": 876, "dom": 134, "at": 6004.1, "mib": 404.9, "cpu": 3.281, "blank": 272.8, "title": "Bruma · Música", "warm_cover": 52.8, "warm_lcp": 76, "warm_long": 0, "warm_fcp": 76, "warm_dom": 37.1, "warm_at": 4003.2, "warm_mib": 406.4, "search": 802.7, "track": "SODA STEREO 30 ÉXITOS CLÁSICOS DEL ROCK EN ESPAÑOL ~ SODA STEREO LO MEJOR DE LO MEJOR DEL ROCK LATIN"}, {"app": "Spotify", "round": 5, "query": "Soda Stereo", "date": "2026-12-16T20:29:25-03:00", "chrome": "159.0.8154.59", "cover": 4125.7, "lcp": 3356, "long": 402, "fcp": 3008, "dom": 1079.1, "at": 6011.4, "mib": 872.7, "cpu": 9.297, "blank": 265.5, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 3049.8, "warm_lcp": 3096, "warm_long": 181, "warm_fcp": 2096, "warm_dom": 642.9, "warm_at": 3998.9, "warm_mib": 1034.3, "search": 1507.8, "track": "De Música Ligera"}, {"app": "YouTube Music", "round": 5, "query": "Soda Stereo", "date": "2026-12-16T20:29:13-03:00", "chrome": "159.0.8154.59", "cover": 1027.8, "lcp": 2116, "long": 802, "fcp": 1300, "dom": 1045.5, "at": 6007.4, "mib": 714.1, "cpu": 6.938, "blank": 267.4, "title": "YouTube Music", "warm_cover": 811.4, "warm_lcp": 1548, "warm_long": 664, "warm_fcp": 816, "warm_dom": 807.9, "warm_at": 3980.8, "warm_mib": 826.8, "search": 890.9, "track": "Planeador"}, {"app": "Bruma", "round": 6, "query": "The Weeknd", "date": "2026-12-16T20:31:18-03:00", "chrome": "159.0.8154.59", "cover": 426.9, "lcp": 1600, "long": 0, "fcp": 1600, "dom": 106.1, "at": 6012.9, "mib": 390.4, "cpu": 4.594, "blank": 184.0, "title": "Bruma · Música", "warm_cover": 36.3, "warm_lcp": 104, "warm_long": 0, "warm_fcp": 104, "warm_dom": 43.2, "warm_at": 4007.1, "warm_mib": 407.0, "search": 999.3, "track": "The Weeknd - Call Out My Name"}, {"app": "Spotify", "round": 6, "query": "The Weeknd", "date": "2026-12-16T20:29:50-03:00", "chrome": "159.0.8154.59", "cover": 3652.9, "lcp": 2784, "long": 412, "fcp": 2468, "dom": 1112.2, "at": 5998.9, "mib": 850.7, "cpu": 9.25, "blank": 264.7, "title": "Spotify - Reproductor web: escucha música, podcasts y audiol", "warm_cover": 2363.2, "warm_lcp": 2396, "warm_long": 147, "warm_fcp": 1536, "warm_dom": 569.3, "warm_at": 4002.7, "warm_mib": 1032.7, "search": 1344.9, "track": "Blinding Lights"}, {"app": "YouTube Music", "round": 6, "query": "The Weeknd", "date": "2026-12-16T20:31:30-03:00", "chrome": "159.0.8154.59", "cover": null, "lcp": 2256, "long": 1038, "fcp": 1528, "dom": 1391.7, "at": 6003.9, "mib": 718.6, "cpu": 8.312, "blank": 178.5, "title": "YouTube Music", "warm_cover": null, "warm_lcp": 1728, "warm_long": 684, "warm_fcp": 1020, "warm_dom": 1012.7, "warm_at": 3988.7, "warm_mib": 868.5, "search": 967.6, "track": "Starboy (con Daft Punk)"}],native={"video1": {"memory": 505.6, "cpu": 3.06}, "video2": {"memory": 516.7, "cpu": 1.74}, "radio": {"memory": 453.0, "cpu": 0.68}},apps=['Bruma','YouTube Music','Spotify'],palette=['#cfb3ff','#ff797e','#62dca0']
+const $=id=>document.getElementById(id)
+const metrics=[
+ ['lcp','Contenido principal','Inicio','s','El contenido visible de mayor tamaño al abrir el inicio (LCP), medido durante los primeros 6 segundos.'],
+ ['warm_lcp','Contenido principal al recargar','Recarga','s','LCP al recargar el inicio en el mismo perfil. Se observan los primeros 4 segundos.'],
+ ['search','Primer resultado musical','Búsqueda','ms','Desde completar el campo y enviar la consulta hasta detectar un resultado musical visible. No incluye el tiempo de reproducción.'],
+ ['mib','Memoria privada al abrir','Memoria','MiB','Suma de memoria privada comprometida de los procesos a los 6 segundos. Incluye Chrome, sus procesos y el servidor de Bruma cuando corresponde.'],
+ ['cpu','Trabajo de CPU al abrir','Procesador','s CPU','Segundos de CPU acumulados durante los 6 segundos iniciales. Varios núcleos pueden trabajar al mismo tiempo.'],
+ ['fcp','Primer contenido visible','Primer dibujo','s','Tiempo desde el inicio de la navegación hasta que aparece el primer texto o imagen (FCP).'],
+ ['warm_fcp','Primer contenido al recargar','Primer dibujo en recarga','s','Tiempo hasta que aparece el primer texto o imagen durante la recarga.']
+]
+function fmt(v,m){if(v==null)return '—';let n=m[3]==='s'?v/1000:v,d=m[3].startsWith('s')?2:0;return n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+m[3]}
+const values=(a,k)=>rows.filter(x=>x.app===a&&x[k]!=null).map(x=>x[k]).sort((a,b)=>a-b)
+function med(a,k){let v=values(a,k);return(v[Math.floor(v.length/2)]+v[Math.floor((v.length-1)/2)])/2}
+function percent(b,o){return Math.round(100*Math.abs(b-o)/o)+' % '+(b<=o?'menos':'más')}
+const label=a=>a==='Spotify'?'Spotify Web':a
+const headings='<tr><th>Medición</th>'+apps.map(a=>'<th>'+label(a)+'</th>').join('')+'</tr>'
+$('all').innerHTML=headings+metrics.map(m=>{let vs=apps.map(a=>med(a,m[0]));return '<tr><td>'+m[1]+'</td>'+vs.map(v=>'<td class="'+(v===Math.min(...vs)?'best':'')+'">'+fmt(v,m)+'</td>').join('')+'</tr>'}).join('')
+$('highlights').innerHTML=[0,2,3].map(i=>{let m=metrics[i],k=m[0],v=med('Bruma',k);return '<div class=box><span>Bruma · '+m[2]+'</span><strong>'+fmt(v,m)+'</strong><small>'+percent(v,med(apps[1],k))+' que YouTube Music</small></div>'}).join('')
+function draw(i){
+ let m=metrics[i],k=m[0],nums=apps.map(a=>med(a,k)),max=Math.max(...nums)
+ $('metric').textContent=m[1];$('def').textContent=m[4]
+ $('chart').innerHTML=apps.map((a,j)=>'<div class=series><span>'+label(a)+'</span><div class=track><div class=bar style="background:'+palette[j]+';width:'+100*nums[j]/max+'%"></div></div><span class=value>'+fmt(nums[j],m)+'</span></div>').join('')
+ $('note').textContent='Bruma registró un '+percent(nums[0],nums[1])+' que YouTube Music y un '+percent(nums[0],nums[2])+' que Spotify Web.'
+ Array.from($('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('raw').innerHTML=headings.replace('Medición','Ronda')+[1,2,3,4,5,6].map(n=>{let r=rows.filter(x=>x.round===n);return '<tr><td>'+n+' · '+r[0].query+'</td>'+apps.map(a=>'<td>'+fmt(r.find(x=>x.app===a)?.[k],m)+'</td>').join('')+'</tr>'}).join('')
+}
+metrics.forEach((m,i)=>{let b=document.createElement('button');b.textContent=m[2];b.onclick=()=>draw(i);$('tabs').append(b)})
+draw(0)
+$('native').innerHTML='<tr><th>Actividad</th><th>Memoria privada</th><th>CPU del equipo</th></tr>'+[['video1','Video de tendencias'],['video2','Video del ranking'],['radio','Radio en vivo']].map(([k,l])=>'<tr><td>'+l+'</td><td>'+Math.round(native[k].memory)+' MiB</td><td>'+native[k].cpu.toLocaleString('es-AR')+' %</td></tr>').join('')
+$('nativeNote').textContent='Una sesión de prueba. Cada fila resume unos 3 segundos de reproducción con el sonido silenciado. La memoria es la mediana de cada intervalo y la CPU es el promedio sobre los 12 procesadores lógicos. Las tres actividades se hicieron en secuencia, sin reiniciar la app.'
+$('why').textContent='El tiempo de búsqueda de Bruma varió entre '+Math.round(Math.min(...values('Bruma','search')))+' y '+Math.round(Math.max(...values('Bruma','search')))+' ms. Para Queen y Soda Stereo, Bruma ofreció recopilaciones antes que temas individuales. Conviene medir el tiempo hasta encontrar la canción correcta, además del tiempo de respuesta.'
+</script></body></html>
+

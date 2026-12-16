@@ -1,0 +1,13 @@
+Prueba de rendimiento de Bruma 3 · Windows x64
+
+La carpeta incluye las mediciones originales en JSONL. Los intentos sin métricas que dicen «process no longer exists» ocurrieron al identificar el navegador antes de iniciar la navegación. Se repitieron las rondas faltantes. En el programa incluido se corrigió la detección de procesos auxiliares transitorios.
+
+Para futuras versiones compatibles con --test y --probe se puede repetir la comparación desde PowerShell, con Chrome, Python 3.12, Playwright 1.63 y psutil 7.2.2. El servidor de prueba necesita el puerto 38551 libre. Los reproductores se prueban sin sesión y en silencio. El perfil habitual no se modifica.
+
+python -m pip install playwright==1.63.0 psutil==7.2.2
+python bench.py "RUTA\Bruma.exe" nueva-prueba.jsonl
+python nativebench.py "RUTA\Bruma.exe"
+
+Reemplazá RUTA por la carpeta del ejecutable. Usá un nombre nuevo de salida en cada comparación. El programa agrega filas a ese archivo. La prueba de escritorio escribe escritorio.json en la carpeta actual. La prueba web tarda unos cuatro minutos y la de escritorio, unos 22 segundos. Pueden dejar de funcionar si los proveedores modifican la interfaz.
+
+Para cada servicio usá la mediana de las seis rondas válidas. fcp y lcp miden milisegundos desde la navegación. warm_fcp y warm_lcp se refieren a la recarga. search mide hasta que hay un resultado musical visible. mib es memoria privada comprometida. cpu suma segundos de CPU en los primeros seis segundos. cover se registró para diagnóstico de imágenes y no representa el instante en que se mostraron. El informe HTML de esta entrega es una instantánea de la prueba original.
