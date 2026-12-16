@@ -1,0 +1,86 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Web.WebView2.Core;
+using System.Runtime.InteropServices;
+class Bruma:Form {
+ [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int n);
+ [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+ [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int a,ref int v,int n);
+ [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+ WebView2 w=new WebView2();
+ string origin="http://localhost:38549/";
+ bool test,mini;
+ Rectangle before;
+ FormWindowState previous;
+ void ToggleMini(){
+  mini=!mini;
+  if(mini){
+   previous=WindowState;
+   before=previous==FormWindowState.Normal?Bounds:RestoreBounds;
+   var area=Screen.FromControl(this).WorkingArea;
+   WindowState=FormWindowState.Normal;MinimumSize=new Size(396,450);
+   Bounds=new Rectangle(test?-4000:area.Right-448,area.Bottom-Math.Min(685,area.Height),430,Math.Min(665,area.Height));
+  }else{
+   MinimumSize=new Size(875,620);Bounds=before;WindowState=previous;
+  }
+  TopMost=mini;
+  w.CoreWebView2.PostWebMessageAsString(mini?"mini":"full");
+ }
+ [STAThread] static void Main(string[] args){
+  if(Array.IndexOf(args,"--activate")>=0){
+   foreach(var p in Process.GetProcessesByName("Ventana")){
+    if(p.MainWindowTitle!="Bruma")continue;
+    if(p.MainModule.FileName!=Application.ExecutablePath){MessageBox.Show("Cerrá la versión anterior de Bruma y volvé a abrir Bruma desde el escritorio. Se conservarán tus listas.","Bruma");return;}
+    var h=p.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);break;
+   }return;
+  }
+  SetProcessDPIAware();Application.EnableVisualStyles();
+  Application.Run(new Bruma(Array.IndexOf(args,"--probe")>=0));
+ }
+ Bruma(bool probe){
+  test=probe;if(test)origin="http://localhost:38551/";Text="Bruma";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+  BackColor=w.DefaultBackgroundColor=Color.FromArgb(16,16,20);
+  MinimumSize=new Size(875,620);Size=new Size(1400,900);StartPosition=FormStartPosition.CenterScreen;
+  if(test){StartPosition=FormStartPosition.Manual;Location=new Point(-4000,0);ShowInTaskbar=false;}
+  else if(Screen.PrimaryScreen.WorkingArea.Width<1450||Screen.PrimaryScreen.WorkingArea.Height<940)WindowState=FormWindowState.Maximized;
+  w.Dock=DockStyle.Fill;Controls.Add(w);
+  Shown+=async delegate{
+   try{
+    int yes=1;DwmSetWindowAttribute(Handle,20,ref yes,4);
+    var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Bruma",test?"Pruebas":"Perfil");
+    var env=await CoreWebView2Environment.CreateAsync(null,dir);
+    await w.EnsureCoreWebView2Async(env);
+    var core=w.CoreWebView2;
+    core.Settings.IsStatusBarEnabled=false;
+    core.WebMessageReceived+=(o,e)=>{if(e.Source==origin&&e.WebMessageAsJson=="\"mini\"")ToggleMini();};
+    core.NavigationStarting+=(o,e)=>{if(!e.Uri.StartsWith(origin))e.Cancel=true;};
+    core.NewWindowRequested+=(o,e)=>{e.Handled=true;if(e.Uri.StartsWith("https://"))Process.Start(e.Uri);};
+    if(test){core.IsMuted=true;core.NavigationCompleted+=async(o,e)=>{
+      await System.Threading.Tasks.Task.Delay(900);
+      string initial=await core.ExecuteScriptAsync("[performance.getEntriesByName('homeReady')[0]?.startTime,document.querySelectorAll('.genre').length,document.querySelectorAll('#trends .card').length]");
+      initial+=await core.ExecuteScriptAsync("performance.getEntriesByType('paint').map(x=>x.startTime)");
+      using(var photo=File.Create(Path.Combine(dir,"inicio.png"))) await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,photo);
+      await core.ExecuteScriptAsync("document.querySelector('#trends .card').click()");
+      await System.Threading.Tasks.Task.Delay(6500);
+      string result=initial+await core.ExecuteScriptAsync("[ready,player?.getPlayerState?.(),player?.getCurrentTime?.(),document.querySelector('#msg').textContent]");
+      await core.ExecuteScriptAsync("document.querySelector('#ranking .hit').click()");
+      await System.Threading.Tasks.Task.Delay(7200);
+      result+=await core.ExecuteScriptAsync("[current.title,ready,player?.getPlayerState?.(),player?.getCurrentTime?.(),document.querySelector('#msg').textContent]");
+      await core.ExecuteScriptAsync("start(radios[0]);document.getElementById('mini').click()");
+      await System.Threading.Tasks.Task.Delay(450);
+      result+=await core.ExecuteScriptAsync("document.body.classList.contains('mini')");
+      await core.ExecuteScriptAsync("document.getElementById('mini').click()");
+      await System.Threading.Tasks.Task.Delay(5200);
+      result+=await core.ExecuteScriptAsync("[audio.currentTime,audio.paused,document.querySelector('#msg').textContent]");
+      File.WriteAllText(Path.Combine(dir,"test.txt"),result);Close();
+    };}
+    w.Source=new Uri(origin);
+   }catch(Exception ex){if(!test)MessageBox.Show(ex.Message,"Bruma");Close();}
+  };
+ }
+}
