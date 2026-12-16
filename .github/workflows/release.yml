@@ -7,30 +7,19 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+# Por defecto, solo lectura. El permiso de escritura lo tiene únicamente el trabajo que publica.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
+  compilar:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Preparar Rust (GNU)
-        shell: pwsh
-        run: |
-          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
-          rustup default stable-x86_64-pc-windows-gnu
-
-      - name: Comprobar herramientas
-        shell: pwsh
-        run: |
-          foreach ($tool in 'windres', 'gcc', 'cmake', 'nasm') {
-            if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-              if ($tool -eq 'nasm') { choco install nasm -y --no-progress; $env:PATH += ";C:\Program Files\NASM"; "C:\Program Files\NASM" >> $env:GITHUB_PATH }
-              else { throw "Falta $tool en el ejecutor" }
-            }
-          }
+        with:
+          persist-credentials: false
 
       - name: Leer versión
         id: version
@@ -42,6 +31,24 @@ jobs:
             throw "La etiqueta no coincide con la versión de Cargo.toml ($env:GITHUB_REF_NAME frente a v$version)"
           }
           "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Preparar Rust (GNU)
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          rustup default stable-x86_64-pc-windows-gnu
+
+      - name: Comprobar herramientas
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nasm -ErrorAction SilentlyContinue)) {
+            choco install nasm -y --no-progress
+            if ($LASTEXITCODE) { throw "No se pudo instalar NASM" }
+            "C:\Program Files\NASM" >> $env:GITHUB_PATH
+          }
+          foreach ($tool in 'windres', 'gcc', 'cmake') {
+            if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Falta $tool en el ejecutor" }
+          }
 
       - name: Compilar
         shell: pwsh
@@ -57,9 +64,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           Compress-Archive -Path dist\Bruma\* -DestinationPath "dist\Bruma-$env:VERSION-Windows.zip"
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DAppVersion=$env:VERSION" instalador\bruma.iss
+          $find = { Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 }
+          $iscc = & $find
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { throw "No se pudo instalar Inno Setup" }
+            $iscc = & $find
+          }
+          if (-not $iscc) { throw "No se encontró ISCC.exe (hace falta Inno Setup 6.3 o posterior)" }
+          & $iscc.FullName "/DAppVersion=$env:VERSION" instalador\bruma.iss
           if ($LASTEXITCODE) { throw "No se pudo compilar el instalador" }
           $files = "dist\Bruma-Setup-$env:VERSION.exe", "dist\Bruma-$env:VERSION-Windows.zip"
           $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf) } | Set-Content dist\SHA256.txt -Encoding utf8
@@ -67,29 +80,43 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Bruma-${{ steps.version.outputs.version }}
+          name: bruma
+          if-no-files-found: error
           path: |
             dist/Bruma-Setup-*.exe
             dist/Bruma-*-Windows.zip
             dist/SHA256.txt
 
+  publicar:
+    # Solo al subir una etiqueta; una ejecución manual nunca publica.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bruma
+          path: dist
+
       - name: Publicar
-        if: github.ref_type == 'tag'
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.compilar.outputs.version }}
         run: |
-          $notes = @(
-            "## Descarga"
-            ""
-            "Bajá **Bruma-Setup-$env:VERSION.exe** y abrilo. El ZIP es la versión portátil."
-            ""
-            "## Huellas SHA-256"
-            ""
-            '```'
-            (Get-Content dist\SHA256.txt)
-            '```'
-          ) -join "`n"
-          $notes | Set-Content dist\notas.md -Encoding utf8
-          gh release create $env:GITHUB_REF_NAME "dist/Bruma-Setup-$env:VERSION.exe" "dist/Bruma-$env:VERSION-Windows.zip" dist/SHA256.txt --title "Bruma $env:VERSION" --notes-file dist/notas.md
+          {
+            echo "## Descarga"
+            echo
+            echo "Bajá **Bruma-Setup-$VERSION.exe** y abrilo. El ZIP es la versión portátil."
+            echo
+            echo "## Huellas SHA-256"
+            echo
+            echo '```'
+            cat dist/SHA256.txt
+            echo '```'
+          } > notas.md
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/Bruma-Setup-$VERSION.exe" "dist/Bruma-$VERSION-Windows.zip" dist/SHA256.txt \
+            --verify-tag --title "Bruma $VERSION" --notes-file notas.md

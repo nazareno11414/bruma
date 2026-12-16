@@ -34,14 +34,16 @@ class Bruma:Form {
  [STAThread] static void Main(string[] args){
   if(Array.IndexOf(args,"--activate")>=0){
    // El puerto está en uso: o Bruma ya está abierta, o lo ocupa otro programa.
-   for(int attempt=0;attempt<10;attempt++){
+   for(int attempt=0;attempt<20;attempt++){
     foreach(var p in Process.GetProcessesByName("Ventana")){
-     if(p.MainWindowTitle!="Bruma")continue;
-     if(p.MainModule.FileName!=Application.ExecutablePath){MessageBox.Show("Cerrá la versión anterior de Bruma y volvé a abrir Bruma desde el escritorio. Se conservarán tus listas.","Bruma");return;}
-     var h=p.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);return;
+     try{
+      if(p.MainWindowTitle!="Bruma")continue;
+      if(!String.Equals(p.MainModule.FileName,Application.ExecutablePath,StringComparison.OrdinalIgnoreCase)){MessageBox.Show("Cerrá la versión anterior de Bruma y volvé a abrir Bruma desde el escritorio. Se conservarán tus listas.","Bruma");return;}
+      var h=p.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);return;
+     }catch(Exception){}
     }
-    // Una Bruma que recién arranca puede no tener ventana todavía.
-    if(Process.GetProcessesByName("Ventana").Length<2)break;
+    // Si hay un servidor de Bruma en marcha, su ventana puede no haber aparecido todavía.
+    if(Process.GetProcessesByName("Bruma").Length==0)break;
     System.Threading.Thread.Sleep(300);
    }
    MessageBox.Show("Bruma no pudo iniciarse porque otro programa usa el puerto 38549. Cerrá ese programa y volvé a abrir Bruma.","Bruma");

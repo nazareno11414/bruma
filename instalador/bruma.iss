@@ -20,7 +20,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=no
 SetupIconFile=..\src\bruma.ico
 UninstallDisplayIcon={app}\Bruma.exe
@@ -39,6 +39,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\dist\Bruma\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENCIA-Bruma.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Bruma"; Filename: "{app}\Bruma.exe"
@@ -106,6 +107,8 @@ end;
 function InitializeUninstall: Boolean;
 begin
   Result := True;
+  if UninstallSilent then
+    exit;
   while AppInUse do
     if MsgBox('Bruma está abierta. Cerrala y tocá Aceptar para seguir con la desinstalación.', mbError, MB_OKCANCEL) = IDCANCEL then
     begin

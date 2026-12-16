@@ -41,7 +41,7 @@ Medido el 16 de diciembre de 2026 con Bruma 3.0, en un solo equipo y con las tre
 
 **Para actualizar:** cuando haya una versión nueva, Bruma muestra un aviso arriba. Bajá el instalador nuevo y abrilo; tus favoritos y listas se conservan.
 
-**Para desinstalar:** Configuración → Aplicaciones → Aplicaciones instaladas → Bruma → Desinstalar. Te pregunta si querés conservar tus favoritos, listas e historial.
+**Para desinstalar:** Configuración → Aplicaciones → Aplicaciones instaladas → Bruma → Desinstalar. Te pregunta si querés borrar también tus favoritos, listas e historial; si respondés que no, se conservan.
 
 **Sin instalar:** en la misma página hay un ZIP. Descomprimilo en una carpeta y abrí `Bruma.exe`, dejando los demás archivos al lado.
 
@@ -69,7 +69,7 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 - Radios en vivo y tus propios archivos de audio, sin video.
 - Modo mini siempre visible y temporizador de apagado.
 
-Bruma no pide cuenta ni inicio de sesión, y no envía tus datos a ningún servidor del proyecto: cada copia consulta directamente a los servicios desde tu PC.
+Bruma no pide cuenta ni inicio de sesión, y no envía tus datos a ningún servidor del proyecto: cada copia consulta directamente a los servicios desde tu PC. Lo único que consulta del proyecto es la página pública de versiones en GitHub, para avisarte si hay una nueva.
 
 ## Rendimiento en detalle
 
@@ -107,7 +107,7 @@ Spotify y YouTube Music son marcas de sus respectivos dueños. Se nombran solo p
 
 ## Cómo comprobar la descarga
 
-Cada versión publica la huella SHA-256 de sus archivos. Para comparar, abrí PowerShell en la carpeta de descargas y ejecutá:
+Cada versión publica la huella SHA-256 de sus archivos. Para comparar, abrí PowerShell en la carpeta de descargas y ejecutá (cambiando el número por el de tu versión):
 
 ```powershell
 Get-FileHash .\Bruma-Setup-3.0.0.exe -Algorithm SHA256
