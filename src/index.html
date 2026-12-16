@@ -75,7 +75,13 @@ nav button:hover{color:white}
 #level::-webkit-slider-thumb{appearance:none;background:#e0cdff;width:13px;height:13px;border-radius:50%;box-shadow:0 1px 7px #251838}
 #level:hover::-webkit-slider-thumb{transform:scale(1.16)}
 #extras select{font-size:12px;padding:9px 8px;max-width:145px}
-#timer.running{background:#4b365e;color:#f2d5ff}
+#sleep{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:34px;height:34px;padding:8px;border-radius:12px;background:#ffffff0a;box-shadow:var(--ring);color:#d2cddd;font-size:12px;font-weight:600;white-space:nowrap;transition:background-color .15s,color .15s}
+#sleep svg{width:18px;height:18px}
+#sleep:hover{background:#ffffff1c;color:white}
+#sleep:focus-within{outline:2px solid #dbcdff;outline-offset:2px}
+#sleep.running{background:#4b365e;color:#f2d5ff;padding:8px 11px}
+#sleep select{position:absolute;inset:0;width:100%;height:100%;max-width:none;padding:0;opacity:0;cursor:pointer;box-shadow:none}
+#left:empty{display:none}
 #clear:disabled{opacity:.45}
 .tools button,.tools button:has(svg){border-radius:50%;height:32px;width:32px;padding:0}
 .tools button.moreAll,.tools button.moreAll:has(svg){width:auto;padding:0 11px;gap:6px;font-size:12px;border-radius:20px;background:#b995f51a;color:#d8c0ff;box-shadow:inset 0 0 0 1px #c8a4ff1c}
@@ -144,9 +150,9 @@ body.isPlaying .card.active:not(:hover) .eq{display:flex;gap:3px;height:17px;ali
 <button id=back hidden>‹　Volver al inicio</button>
 <h2 id=heading></h2>
 <div id=collection hidden><span id=description class=muted></span><button class=pill id=allPlay></button><button id=allShuffle></button></div><div id=list></div><div id=help>Espacio · Pausa　 / · Buscar　 Alt + ← → · Cambiar tema</div></section>
-<aside><div class=flex><b class=tag>REPRODUCTOR</b><a id=link target=_blank rel=noopener>YouTube <i data-i=out></i></a></div><div id=screen><img id=cover alt=""><div id=video></div></div><audio hidden id=audio controls></audio><div id=msg role=status></div><div class=flex><div class=info><h3 id=song></h3><div class=muted id=artist></div></div><button id=heart title=Favoritos></button></div><div class=controls id=controls></div><div id=extras class=flex><button id=mute aria-label="Silenciar o activar sonido"></button><input id=level aria-label="Volumen" type=range value=75 min=0 max=100><select id=timer aria-label="Apagado automático"><option value=0>Sin temporizador</option><option value=15>Pausar en 15 min</option><option value=30>Pausar en 30 min</option><option value=60>Pausar en 1 h</option></select></div><div id=saved role=status></div><h2 class=flex>A continuación <button id=clear>Vaciar</button></h2><div id=queue></div></aside></main>
+<aside><div class=flex><b class=tag>REPRODUCTOR</b><a id=link target=_blank rel=noopener>YouTube <i data-i=out></i></a></div><div id=screen><img id=cover alt=""><div id=video></div></div><audio hidden id=audio controls></audio><div id=msg role=status></div><div class=flex><div class=info><h3 id=song></h3><div class=muted id=artist></div></div><button id=heart title=Favoritos></button></div><div class=controls id=controls></div><div id=extras class=flex><button id=mute aria-label="Silenciar o activar sonido"></button><input id=level aria-label="Volumen" type=range value=75 min=0 max=100><label id=sleep title="Temporizador de apagado"><i data-i=clock></i><span id=left></span><select id=timer aria-label="Temporizador de apagado"><option value=0>Sin temporizador</option><option value=15>Pausar en 15 min</option><option value=30>Pausar en 30 min</option><option value=60>Pausar en 1 h</option></select></label></div><div id=saved role=status></div><h2 class=flex>A continuación <button id=clear>Vaciar</button></h2><div id=queue></div></aside></main>
 <div id=actions hidden></div><script>
-const $=id=>document.getElementById(id), paths={search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
+const $=id=>document.getElementById(id), paths={clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',left:'M15 5l-7 7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
 function icon(k,fill=false){return '<svg viewBox="0 0 24 24" fill="'+(fill||['play','pause','next','prev'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.i))
 function btn(k,label,fn,box,show=false){let b=document.createElement('button');b.dataset.icon=k;b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon(k)+(show?label:'');b.onclick=e=>{e.stopPropagation();fn()};box.append(b);return b}
@@ -381,7 +387,9 @@ let play=btn('play','Reproducir',()=>{if(!loaded)start(current,false,seek);else 
 btn('next','Siguiente',next,controls)
 let rep=btn('repeat','Repetir canción',()=>{loop=!loop;rep.classList.toggle('on',loop);rep.setAttribute('aria-pressed',String(loop));note(loop?'Repetición activada':'Repetición desactivada')},controls)
 $('clear').onclick=()=>{let prevQ=queue.slice(),wasOn=mixOn;setMix(false);queue=[];sync();note('Cola vacía · ');let undo=element('button','','Deshacer');undo.onclick=()=>{setMix(wasOn);queue=prevQ.concat(queue);sync();note('Cola restaurada')};$('saved').append(undo)}
-$('timer').onchange=e=>{clearTimeout(clock);let n=+e.target.value;$('timer').classList.toggle('running',!!n);if(n)clock=setTimeout(()=>{pause();$('timer').value=0;$('timer').classList.remove('running');note('Temporizador finalizado')},n*60000)}
+let tick,until=0
+function paintTimer(){const on=until>0,m=Math.max(1,Math.ceil((until-Date.now())/60000));$('sleep').classList.toggle('running',on);$('left').textContent=on?m+' min':'';$('sleep').title=on?'Pausa en '+m+' min · Cambiar temporizador':'Temporizador de apagado'}
+$('timer').onchange=e=>{clearTimeout(clock);clearInterval(tick);let n=+e.target.value;until=n?Date.now()+n*60000:0;paintTimer();if(n){tick=setInterval(paintTimer,20000);clock=setTimeout(()=>{pause();clearInterval(tick);until=0;$('timer').value=0;paintTimer();note('Temporizador finalizado')},n*60000)}}
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||document.querySelector('dialog'))return
 if(e.key==='/'){e.preventDefault();input.focus();input.select()}
 if(e.code==='Space'&&!e.target.closest('#actions')){e.preventDefault();play.click()}
