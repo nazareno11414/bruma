@@ -113,7 +113,7 @@ Spotify y YouTube Music son marcas de sus respectivos dueños. Se nombran solo p
 Cada versión publica la huella SHA-256 de sus archivos. Para comparar, abrí PowerShell en la carpeta de descargas y ejecutá (cambiando el número por el de tu versión):
 
 ```powershell
-Get-FileHash .\Bruma-Setup-3.0.0.exe -Algorithm SHA256
+Get-FileHash .\Bruma-Setup-3.0.1.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el que figura en la página de la versión. Los archivos publicados los compila GitHub a partir de este código, no una computadora personal.
@@ -135,7 +135,7 @@ Hace falta Rust estable `x86_64-pc-windows-gnu`, MinGW-w64 (con `windres`), CMak
 La app queda en `dist\Bruma`. Para generar el instalador, con Inno Setup 6.3 o posterior:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=3.0.0 instalador\bruma.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=3.0.1 instalador\bruma.iss
 ```
 
 ## Licencia
