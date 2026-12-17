@@ -69,6 +69,7 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 - Perfil local con tu nombre y tu foto. No hay cuentas ni inicio de sesión: queda en tu PC.
 - Exportar e importar tus datos (perfil, favoritos, listas e historial) en un archivo, para pasarte a otra PC. Se hace desde el botón de tu perfil, arriba a la derecha. Los audios que importaste no se incluyen.
 - "Abrir mis favoritos en YouTube": arma una lista temporal con hasta 50 favoritos y la abre en tu navegador, donde podés guardarla en tu cuenta de YouTube. Bruma no accede a tu cuenta.
+- Transmisiones en vivo de YouTube: dejá un vivo sonando mientras usás la PC para otra cosa, con el modo mini siempre a la vista.
 - Radios en vivo y tus propios archivos de audio, sin video.
 - Modo mini compacto siempre visible y temporizador de apagado.
 - Opción para abrir Bruma al iniciar Windows, desde el botón de tu perfil.
@@ -176,6 +177,10 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - **Cómo se compila:** cada versión la compila GitHub Actions desde una etiqueta de este repositorio, con el flujo [`release.yml`](.github/workflows/release.yml). Ninguna versión se arma en una computadora personal.
 - **Equipo:** el proyecto lo mantiene una sola persona, [nazareno11414](https://github.com/nazareno11414), que cumple los tres roles: autor (committer), revisor de los cambios propuestos por terceros y aprobador de cada pedido de firma. La cuenta usa verificación en dos pasos.
 - **Privacidad:** ver la sección [Privacidad](#privacidad).
+
+## Cómo se hizo
+
+Bruma fue desarrollada por [nazareno11414](https://github.com/nazareno11414) con la ayuda de asistentes de IA: Claude Fable y GPT 6.3 Astra.
 
 ## Licencia
 
