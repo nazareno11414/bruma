@@ -111,6 +111,8 @@ jobs:
             echo
             echo "Bajá **Bruma-Setup-$VERSION.exe** y abrilo. El ZIP es la versión portátil."
             echo
+            echo "[Code signing policy](https://github.com/nazareno11414/bruma#code-signing-policy) · [Privacidad](https://github.com/nazareno11414/bruma#privacidad)"
+            echo
             echo "## Huellas SHA-256"
             echo
             echo '```'

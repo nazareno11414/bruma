@@ -139,6 +139,28 @@ La app queda en `dist\Bruma`. Para generar el instalador, con Inno Setup 6.3 o p
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=3.0.2 instalador\bruma.iss
 ```
 
+## Privacidad
+
+Bruma no tiene cuentas, publicidad ni telemetría, y no envía ningún dato al autor.
+
+- **Tus datos quedan en tu PC:** perfil, favoritos, listas, historial y audios importados se guardan en `%LOCALAPPDATA%\Bruma`. Solo salen de ahí si usás "Exportar", y el archivo lo guardás vos.
+- **Conexiones que hace la app:** para mostrar música se conecta desde tu PC a YouTube (búsqueda y reproductor oficial), a Kworb y Apple Music (rankings), y a la radio que elijas. Esos servicios ven tu dirección IP como cualquier sitio que visitás, y aplican sus propias políticas de privacidad.
+- **Aviso de versión nueva:** al abrirse, Bruma consulta a GitHub cuál es la última versión publicada. Esa consulta solo lleva el número de versión que tenés instalada.
+- **Instalación:** si tu PC no tiene Microsoft WebView2, el instalador lo descarga desde Microsoft.
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, other than the connections described above.
+
+## Code signing policy
+
+Las versiones publicadas hasta ahora no están firmadas. Está en trámite la firma gratuita para proyectos de código abierto; cuando se apruebe, los instaladores se firmarán bajo esta política:
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Qué se firma:** solo los archivos que este proyecto compila a partir de este repositorio (`Bruma.exe`, `Ventana.exe` y el instalador). Los archivos de Microsoft de `runtime/` ya vienen firmados por Microsoft y no se vuelven a firmar.
+- **Cómo se compila:** cada versión la compila GitHub Actions desde una etiqueta de este repositorio, con el flujo [`release.yml`](.github/workflows/release.yml). Ninguna versión se arma en una computadora personal.
+- **Equipo:** el proyecto lo mantiene una sola persona, [nazareno11414](https://github.com/nazareno11414), que cumple los tres roles: autor (committer), revisor de los cambios propuestos por terceros y aprobador de cada pedido de firma. La cuenta usa verificación en dos pasos.
+- **Privacidad:** ver la sección [Privacidad](#privacidad).
+
 ## Licencia
 
 [MIT](LICENSE). Los archivos de `runtime/` son de Microsoft y se distribuyen bajo sus propios términos (`runtime/LICENSE.txt`).
