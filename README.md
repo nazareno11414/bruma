@@ -169,9 +169,7 @@ This program will not transfer any information to other networked systems unless
 
 ## Code signing policy
 
-Las versiones publicadas hasta ahora no están firmadas. Está en trámite la firma gratuita para proyectos de código abierto; cuando se apruebe, los instaladores se firmarán bajo esta política:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Las versiones publicadas no están firmadas, y por eso Windows muestra un aviso al instalarlas. El proyecto todavía no cuenta con un certificado de firma; cuando lo tenga, los instaladores se firmarán bajo esta política:
 
 - **Qué se firma:** solo los archivos que este proyecto compila a partir de este repositorio (`Bruma.exe`, `Ventana.exe` y el instalador). Los archivos de Microsoft de `runtime/` ya vienen firmados por Microsoft y no se vuelven a firmar.
 - **Cómo se compila:** cada versión la compila GitHub Actions desde una etiqueta de este repositorio, con el flujo [`release.yml`](.github/workflows/release.yml). Ninguna versión se arma en una computadora personal.
