@@ -1,9 +1,9 @@
 ﻿; Instalador de Bruma (Inno Setup 6.3 o posterior).
-; Uso: ISCC /DAppVersion=3.1.0 instalador\bruma.iss   (después de ejecutar compilar.ps1)
+; Uso: ISCC /DAppVersion=3.1.1 instalador\bruma.iss   (después de ejecutar compilar.ps1)
 ; Este archivo debe guardarse en UTF-8 con BOM para que los acentos se vean bien.
 
 #ifndef AppVersion
-  #define AppVersion "3.1.0"
+  #define AppVersion "3.1.1"
 #endif
 
 [Setup]
