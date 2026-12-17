@@ -20,8 +20,8 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-CloseApplications=force
-RestartApplications=no
+; Bruma.exe no tiene ventana y Restart Manager no logra cerrarla; se pide cerrarla desde [Code].
+CloseApplications=no
 SetupIconFile=..\src\bruma.ico
 UninstallDisplayIcon={app}\Bruma.exe
 UninstallDisplayName=Bruma
@@ -89,32 +89,70 @@ begin
     InstallWebView2;
 end;
 
-function AppInUse: Boolean;
+function Locked(Name: String): Boolean;
 var
   S: TFileStream;
 begin
   Result := False;
-  if not FileExists(ExpandConstant('{app}\Bruma.exe')) then
+  if not FileExists(ExpandConstant('{app}\') + Name) then
     exit;
   try
-    S := TFileStream.Create(ExpandConstant('{app}\Bruma.exe'), fmOpenReadWrite or fmShareExclusive);
+    S := TFileStream.Create(ExpandConstant('{app}\') + Name, fmOpenReadWrite or fmShareExclusive);
     S.Free;
   except
     Result := True;
   end;
 end;
 
+{ Un ejecutable en uso no se puede abrir para escritura: sirve para saber si Bruma está abierta. }
+function AppInUse: Boolean;
+var
+  I: Integer;
+begin
+  { Al cerrar la ventana, el servidor tarda un instante en terminar. }
+  for I := 1 to 10 do
+  begin
+    Result := Locked('Bruma.exe') or Locked('Ventana.exe');
+    if not Result then
+      exit;
+    Sleep(300);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  while AppInUse do
+  begin
+    if WizardSilent then
+    begin
+      Result := 'Bruma está abierta. Cerrala y volvé a ejecutar el instalador.';
+      exit;
+    end;
+    if MsgBox('Bruma está abierta. Cerrala y tocá Aceptar para seguir con la instalación.', mbError, MB_OKCANCEL) = IDCANCEL then
+    begin
+      Result := 'La instalación se canceló porque Bruma está abierta.';
+      exit;
+    end;
+  end;
+end;
+
 function InitializeUninstall: Boolean;
 begin
   Result := True;
-  if UninstallSilent then
-    exit;
   while AppInUse do
+  begin
+    if UninstallSilent then
+    begin
+      Result := False;
+      exit;
+    end;
     if MsgBox('Bruma está abierta. Cerrala y tocá Aceptar para seguir con la desinstalación.', mbError, MB_OKCANCEL) = IDCANCEL then
     begin
       Result := False;
       exit;
     end;
+  end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
