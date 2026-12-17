@@ -159,6 +159,8 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Data: String;
 begin
+  if CurUninstallStep = usUninstall then
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Bruma');
   Data := ExpandConstant('{localappdata}\Bruma');
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent and DirExists(Data) then
     if MsgBox('¿Borrar también tus favoritos, listas e historial?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then

@@ -172,6 +172,9 @@ body.mini #me{display:none}
 #profileBox button.pill{background:var(--cream);color:#241337;padding:9px 18px}
 #profileBox .end{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 #profileBox [role=status]:empty{display:none}
+#profileBox .boot{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:14px;cursor:pointer}
+#profileBox .boot[hidden]{display:none}
+#profileBox .boot input{width:17px;height:17px;accent-color:#b995f5}
 .card .tile{width:100%;height:100%;font-size:36px}
 </style>
 <header><div class=brand><svg viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=4 stroke-linecap=round><path d="M4 16v6m7-12v17m7-23v28m7-22v15m7-12v6"/></svg>Bruma</div><form id=find><i data-i=search></i><input type=search maxlength=140 aria-label="Buscar música" placeholder="Buscá canciones, artistas o álbumes" required></form><a id=update hidden target=_blank rel=noopener>Hay una versión nueva · Descargar</a><nav id=nav></nav><button id=me title="Tu perfil"><span class=face></span><b></b></button></header>
@@ -273,7 +276,7 @@ $('mute').onclick=()=>{
 if(window.chrome?.webview){
 let miniButton=document.createElement('button');miniButton.id='mini';miniButton.title='Siempre visible';miniButton.innerHTML=icon('mini')+'Mini';$('link').before(miniButton)
 miniButton.onclick=()=>chrome.webview.postMessage('mini')
-chrome.webview.addEventListener('message',e=>{let mini=e.data==='mini';document.body.classList.toggle('mini',mini);miniButton.innerHTML=mini?icon('expand')+'Ampliar':icon('mini')+'Mini';scrollTo(0,0);document.querySelector('aside').scrollTop=0})}
+chrome.webview.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('autostart:')){const c=document.querySelector('#profileBox [data-a=boot]');if(c){c.checked=e.data.endsWith('1');c.closest('label').hidden=false}return}let mini=e.data==='mini';document.body.classList.toggle('mini',mini);miniButton.innerHTML=mini?icon('expand')+'Ampliar':icon('mini')+'Mini';scrollTo(0,0);document.querySelector('aside').scrollTop=0})}
 
 let home=[],rows=[],queue=[],back=[],current,player,ready=false,mode=0,token=0,loop=false,waiting=false
 const saved=k=>JSON.parse(localStorage.getItem(k)||'[]'),fav=saved('fav'),recent=saved('recent'),input=$('find').querySelector('input')
@@ -563,7 +566,7 @@ async function saveBackup(){
 }
 function editProfile(){
  const d=element('dialog');d.id='profileBox';const draft={name:profile.name,photo:profile.photo}
- d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
+ d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><label class=boot hidden><input type=checkbox data-a=boot> Abrir Bruma al iniciar Windows</label><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
  document.body.append(d)
  const q=a=>d.querySelector('[data-a='+a+']'),name=d.querySelector('input[type=text]'),file=d.querySelector('input[type=file]')
  const paint=()=>{faceInto(d.querySelector('.face'),{name:name.value,photo:draft.photo});q('nophoto').hidden=!draft.photo}
@@ -579,6 +582,8 @@ function editProfile(){
   }catch{q('status').textContent=want==='photo'?'No se pudo leer esa imagen.':'Ese archivo no es un respaldo de Bruma.'}
  }
  q('export').onclick=async()=>{if(await saveBackup())q('status').textContent='Respaldo guardado. Copialo a la otra PC e importalo desde esta misma ventana.'}
+ // La ventana de Windows es la que activa o quita el arranque automático; en un navegador la opción no aparece.
+ if(window.chrome&&chrome.webview){q('boot').onchange=()=>chrome.webview.postMessage('autostart:'+(q('boot').checked?'on':'off'));chrome.webview.postMessage('autostart?')}
  q('cancel').onclick=()=>d.close()
  q('save').onclick=()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();d.close()}
  d.onclose=()=>d.remove();d.showModal()

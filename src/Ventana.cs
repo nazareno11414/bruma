@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 class Bruma:Form {
  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int n);
@@ -30,6 +31,25 @@ class Bruma:Form {
   }
   TopMost=mini;
   w.CoreWebView2.PostWebMessageAsString(mini?"mini":"full");
+ }
+ // Arranque con Windows: un valor en la clave Run del usuario, sin permisos de administrador.
+ const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
+ string Launcher(){return "\""+Path.Combine(Application.StartupPath,"Bruma.exe")+"\"";}
+ bool Autostart(){
+  try{using(var k=Registry.CurrentUser.OpenSubKey(RunKey)){return k!=null&&String.Equals(k.GetValue("Bruma") as string,Launcher(),StringComparison.OrdinalIgnoreCase);}}
+  catch(Exception){return false;}
+ }
+ void SetAutostart(bool on){
+  if(test)return;
+  try{using(var k=Registry.CurrentUser.CreateSubKey(RunKey)){if(on)k.SetValue("Bruma",Launcher());else k.DeleteValue("Bruma",false);}}
+  catch(Exception){}
+ }
+ void Message(string m){
+  if(m=="\"mini\""){ToggleMini();return;}
+  if(m=="\"autostart:on\"")SetAutostart(true);
+  else if(m=="\"autostart:off\"")SetAutostart(false);
+  else if(m!="\"autostart?\"")return;
+  w.CoreWebView2.PostWebMessageAsString("autostart:"+(Autostart()?"1":"0"));
  }
  [STAThread] static void Main(string[] args){
   if(Array.IndexOf(args,"--activate")>=0){
@@ -67,7 +87,7 @@ class Bruma:Form {
     await w.EnsureCoreWebView2Async(env);
     var core=w.CoreWebView2;
     core.Settings.IsStatusBarEnabled=false;
-    core.WebMessageReceived+=(o,e)=>{if(e.Source==origin&&e.WebMessageAsJson=="\"mini\"")ToggleMini();};
+    core.WebMessageReceived+=(o,e)=>{if(e.Source==origin)Message(e.WebMessageAsJson);};
     core.NavigationStarting+=(o,e)=>{if(!e.Uri.StartsWith(origin))e.Cancel=true;};
     core.NewWindowRequested+=(o,e)=>{e.Handled=true;if(e.Uri.StartsWith("https://"))Process.Start(e.Uri);};
     if(test){core.IsMuted=true;core.NavigationCompleted+=async(o,e)=>{
@@ -87,6 +107,10 @@ class Bruma:Form {
       await core.ExecuteScriptAsync("document.getElementById('mini').click()");
       await System.Threading.Tasks.Task.Delay(5200);
       result+=await core.ExecuteScriptAsync("[audio.currentTime,audio.paused,document.querySelector('#msg').textContent]");
+      // El perfil pregunta a la ventana por el arranque con Windows: la opción debe aparecer sin cambiar de modo.
+      await core.ExecuteScriptAsync("editProfile()");
+      await System.Threading.Tasks.Task.Delay(400);
+      result+=await core.ExecuteScriptAsync("[!document.querySelector('#profileBox .boot').hidden,document.body.classList.contains('mini')]");
       File.WriteAllText(Path.Combine(dir,"test.txt"),result);Close();
     };}
     w.Source=new Uri(origin);

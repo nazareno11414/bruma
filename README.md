@@ -70,7 +70,8 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 - Exportar e importar tus datos (perfil, favoritos, listas e historial) en un archivo, para pasarte a otra PC. Se hace desde el botón de tu perfil, arriba a la derecha. Los audios que importaste no se incluyen.
 - "Abrir mis favoritos en YouTube": arma una lista temporal con hasta 50 favoritos y la abre en tu navegador, donde podés guardarla en tu cuenta de YouTube. Bruma no accede a tu cuenta.
 - Radios en vivo y tus propios archivos de audio, sin video.
-- Modo mini siempre visible y temporizador de apagado.
+- Modo mini compacto siempre visible y temporizador de apagado.
+- Opción para abrir Bruma al iniciar Windows, desde el botón de tu perfil.
 
 Bruma no pide cuenta ni inicio de sesión, y no envía tus datos a ningún servidor del proyecto: cada copia consulta directamente a los servicios desde tu PC. Lo único que consulta del proyecto es la página pública de versiones en GitHub, para avisarte si hay una nueva.
 
