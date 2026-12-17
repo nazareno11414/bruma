@@ -139,9 +139,36 @@ body.isPlaying .card.active:not(:hover) .eq{display:flex;gap:3px;height:17px;ali
 .loadNext{display:block;color:var(--accent);margin:10px auto}
 #update{font-size:12px;font-weight:600;padding:8px 13px;border-radius:20px;background:#b995f51a;color:#d8c0ff;white-space:nowrap;box-shadow:inset 0 0 0 1px #c8a4ff1c}
 #update:not([hidden])~nav{margin-left:0}#update{margin-left:auto}
+/* Perfil local y favoritos en YouTube */
+#me{gap:8px;padding:5px 13px 5px 5px;border-radius:22px;background:#ffffff0a;box-shadow:var(--ring);font-size:13px;max-width:190px;flex:none}
+#me:hover{background:#ffffff1c}
+#me b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.face{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#7b5cae,#382868);color:#f1e7ff;font-weight:700}
+.face img{width:100%;height:100%;object-fit:cover}
+.face svg{width:17px;height:17px}
+@media(max-width:1140px){#me b{display:none}#me{padding:5px}}
+body.mini #me{display:none}
+#favbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 16px}
+#toYoutube{border-radius:13px;background:#ffffff0b;box-shadow:var(--ring);padding:10px 14px;font-size:14px}
+#toYoutube:hover{background:#ffffff19}
+#toYoutube:disabled{opacity:.55;cursor:wait}
+#toYoutube svg{width:17px;height:17px}
+#profileBox{background:#252330;color:white;border:1px solid #554867;border-radius:20px;width:min(410px,92vw);padding:22px}
+#profileBox::backdrop{background:#0009}
+#profileBox h3{margin:0 0 4px}
+#profileBox h4{margin:22px 0 4px;font-size:14px}
+#profileBox .who{display:flex;align-items:center;gap:9px;margin:14px 0 12px;flex-wrap:wrap}
+#profileBox .face{width:64px;height:64px;font-size:26px}
+#profileBox .face svg{width:30px;height:30px}
+#profileBox input[type=text]{width:100%;background:#1b1a23;border-radius:11px;padding:11px 13px;box-shadow:var(--ring)}
+#profileBox button{background:#ffffff0d;box-shadow:var(--ring);padding:9px 13px;font-size:13px}
+#profileBox button:hover{background:#ffffff1c}
+#profileBox button.pill{background:var(--cream);color:#241337;padding:9px 18px}
+#profileBox .end{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#profileBox [role=status]:empty{display:none}
 .card .tile{width:100%;height:100%;font-size:36px}
 </style>
-<header><div class=brand><svg viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=4 stroke-linecap=round><path d="M4 16v6m7-12v17m7-23v28m7-22v15m7-12v6"/></svg>Bruma</div><form id=find><i data-i=search></i><input type=search maxlength=140 aria-label="Buscar música" placeholder="Buscá canciones, artistas o álbumes" required></form><a id=update hidden target=_blank rel=noopener>Hay una versión nueva · Descargar</a><nav id=nav></nav></header>
+<header><div class=brand><svg viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=4 stroke-linecap=round><path d="M4 16v6m7-12v17m7-23v28m7-22v15m7-12v6"/></svg>Bruma</div><form id=find><i data-i=search></i><input type=search maxlength=140 aria-label="Buscar música" placeholder="Buscá canciones, artistas o álbumes" required></form><a id=update hidden target=_blank rel=noopener>Hay una versión nueva · Descargar</a><nav id=nav></nav><button id=me title="Tu perfil"><span class=face></span><b></b></button></header>
 <main><section><div id=bar class=flex><div class=switch><button id=videos>Descubrir</button><button id=sounds>Solo audio</button><button id=lists>Mis listas</button></div><button id=mix><i data-i=shuffle></i><span>Mix infinito</span></button></div>
 <div id=sound hidden><div class=tag>BIBLIOTECA　 /　 SIN VIDEO</div><h1>Tu música</h1><p>Arrastrá tus audios acá o elegí archivos. Se guardan en esta PC.</p><input hidden multiple id=files type=file accept="audio/*,.flac,.m4a,.ogg,.wav,.mp3"><button class=pill id=add>＋ Importar música</button> <button id=radio>Radios en vivo</button></div>
 <div id=filters hidden></div><div id=intro>
@@ -149,10 +176,11 @@ body.isPlaying .card.active:not(:hover) .eq{display:flex;gap:3px;height:17px;ali
 </div>
 <button id=back hidden>‹　Volver al inicio</button>
 <h2 id=heading></h2>
+<div id=favbar hidden><button id=toYoutube></button><span class=muted id=favnote role=status></span></div>
 <div id=collection hidden><span id=description class=muted></span><button class=pill id=allPlay></button><button id=allShuffle></button></div><div id=list></div><div id=help>Espacio · Pausa　 / · Buscar　 Alt + ← → · Cambiar tema</div></section>
 <aside><div class=flex><b class=tag>REPRODUCTOR</b><a id=link target=_blank rel=noopener>YouTube <i data-i=out></i></a></div><div id=screen><img id=cover alt=""><div id=video></div></div><audio hidden id=audio controls></audio><div id=msg role=status></div><div class=flex><div class=info><h3 id=song></h3><div class=muted id=artist></div></div><button id=heart title=Favoritos></button></div><div class=controls id=controls></div><div id=extras class=flex><button id=mute aria-label="Silenciar o activar sonido"></button><input id=level aria-label="Volumen" type=range value=75 min=0 max=100><label id=sleep title="Temporizador de apagado"><i data-i=clock></i><span id=left></span><select id=timer aria-label="Temporizador de apagado"><option value=0>Sin temporizador</option><option value=15>Pausar en 15 min</option><option value=30>Pausar en 30 min</option><option value=60>Pausar en 1 h</option></select></label></div><div id=saved role=status></div><h2 class=flex>A continuación <button id=clear>Vaciar</button></h2><div id=queue></div></aside></main>
 <div id=actions hidden></div><script>
-const $=id=>document.getElementById(id), paths={clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',left:'M15 5l-7 7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
+const $=id=>document.getElementById(id), paths={user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',left:'M15 5l-7 7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
 function icon(k,fill=false){return '<svg viewBox="0 0 24 24" fill="'+(fill||['play','pause','next','prev'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.i))
 function btn(k,label,fn,box,show=false){let b=document.createElement('button');b.dataset.icon=k;b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon(k)+(show?label:'');b.onclick=e=>{e.stopPropagation();fn()};box.append(b);return b}
@@ -268,7 +296,7 @@ drawBatch($('list'),rows)
 if(!rows.length)$('list').innerHTML='<div class=empty>'+(['','Guardá canciones con el corazón.','Acá vas a ver lo que escuchaste.','Sin resultados. Probá otra búsqueda.','No hay coincidencias.','Usá el marcador junto a una canción para agregarla a una lista.'][mode])+'</div>'
 }
 function view(n){
-token++;mode=n;$('back').hidden=n!==6;$('collection').hidden=n!==6;$('heading').hidden=n===0;$('list').hidden=n===0;
+token++;mode=n;$('back').hidden=n!==6;$('favbar').hidden=n!==1;resetYoutubeList();$('collection').hidden=n!==6;$('heading').hidden=n===0;$('list').hidden=n===0;
 if(n===0){localStorage.tab='video';$('list').replaceChildren()}
 $('sounds').classList.toggle('on',n===4);$('videos').classList.toggle('on',n===0||n===3||n===6);$('lists').classList.toggle('on',n===5);$('sound').hidden=n!==4;$('filters').hidden=n!==5;input.placeholder=n===4?'Filtrar archivos y radios':'Buscá en YouTube · /';$('intro').hidden=n!==0;Array.from($('nav').children).forEach((b,i)=>b.classList.toggle('on',i===n))
 if(n===0){input.value='';rows=[];homeScreen()}else if(n<3){input.value='';rows=[[],fav,recent][n];$('heading').textContent=['Para vos','Favoritos','Historial'][n];render()}
@@ -464,6 +492,116 @@ document.addEventListener('visibilitychange',homeRefresh)
 
 /*DISCOVERY*/
 home=[{"id":"eAO7CEcCD3s","title":"Gustavo Cerati - Puente (Official Video)","artist":"Gustavo Cerati","time":"4:03"},{"id":"AVEDgT_lG60","title":"Soda Stereo - En la Ciudad de la Furia (Official Video)","artist":"Soda Stereo","time":"6:17"},{"id":"jzO8x1pnbCk","title":"Charly García - Nos Siguen Pegando Abajo (Audio)","artist":"Charly Garcia","time":"3:23"},{"id":"y13ixMXCzzE","title":"Seguir Viviendo Sin Tu Amor (Remasterizado 2025)","artist":"SPINETTA Canal Oficial","time":"2:36"},{"id":"gZV2Q9zH2eg","title":"Babasónicos - Irresponsables (video oficial) [HD]","artist":"PopArt Discos y Babasonicos","time":"2:50"},{"id":"knvgOdKPaMQ","title":"Fito Paez -  El amor despues del amor (Official video)","artist":"Fito Paez","time":"5:11"},{"id":"2g5xkLqIElU","title":"Tame Impala - Borderline (Official Audio)","artist":"Tame Impala","time":"3:58"},{"id":"a5uQMwRMHcs","title":"Daft Punk - Instant Crush (Official Video) ft. Julian Casablancas","artist":"Daft Punk","time":"5:40"},{"id":"IP89SayAZG0","title":"The Marías - No One Noticed (Extended Spanish) (Español + Lyrics)","artist":"beats and beats","time":"4:48"},{"id":"4X4uckVyk9o","title":"Bad Bunny - DtMF (Letra)","artist":"iPerol","time":"4:01"}]
+// Perfil local: nombre y foto guardados en esta PC, sin cuentas.
+const profile={name:'',photo:''}
+{const p=saved('profile');if(typeof p.name==='string')profile.name=p.name.slice(0,30);if(okPhoto(p.photo))profile.photo=p.photo}
+function okPhoto(s){return typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(s)&&s.length<400000}
+function faceInto(box,p){
+ box.replaceChildren();const n=p.name.trim()
+ if(p.photo){const i=element('img');i.alt='';i.src=p.photo;box.append(i)}
+ else if(n)box.textContent=n[0].toUpperCase()
+ else box.innerHTML=icon('user')
+}
+function paintProfile(){
+ const n=profile.name.trim()
+ faceInto($('me').firstElementChild,profile);$('me').lastElementChild.textContent=n||'Tu perfil';$('me').title=n?'Tu perfil · '+n:'Tu perfil'
+}
+async function readPhoto(file){
+ const bmp=await createImageBitmap(file),s=Math.min(bmp.width,bmp.height),c=document.createElement('canvas')
+ c.width=c.height=128;c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,128,128)
+ return c.toDataURL('image/jpeg',.86)
+}
+// Respaldo para llevar los datos a otra PC. Los audios importados quedan fuera: viven en esta PC.
+function backup(){
+ const keep=a=>a.filter(t=>t.kind!=='file')
+ return {app:'Bruma',format:1,date:new Date().toISOString(),profile,fav:keep(fav),recent:keep(recent),lists:lists.map(l=>({name:l.name,items:keep(l.items)})),matches:Array.from(matches),market:localStorage.market||'ar'}
+}
+// Un respaldo es un archivo que puede venir de cualquier lado: solo se acepta lo que Bruma sabe mostrar.
+function cleanTrack(t){
+ if(!t||typeof t.id!=='string'||typeof t.title!=='string')return null
+ if(t.kind)return radios.find(r=>r.id===t.id)||null
+ const art=typeof t.art==='string'&&/^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//.test(t.art)?t.art:''
+ if(!(art?/^am\d+$/:/^[\w-]{11}$/).test(t.id))return null
+ const o={id:t.id,title:t.title.slice(0,300),artist:String(t.artist||'').slice(0,200)}
+ if(art)o.art=art
+ if(typeof t.time==='string')o.time=t.time.slice(0,12)
+ return o
+}
+function restore(d){
+ if(!d||d.app!=='Bruma'||d.format!==1)throw Error('formato')
+ const list=x=>Array.isArray(x)?x:[]
+ const add=(arr,src,max)=>{for(const x of list(src)){const t=cleanTrack(x);if(t&&arr.length<max&&!arr.some(y=>y.id===t.id))arr.push(t)}}
+ add(fav,d.fav,5000);add(recent,d.recent,100)
+ for(const l of list(d.lists).slice(0,200)){
+  if(!l||typeof l.name!=='string'||!l.name.trim())continue
+  const name=l.name.trim().slice(0,80);let mine=lists.find(x=>x.name===name)
+  if(!mine){mine={name,items:[]};lists.push(mine)}
+  add(mine.items,l.items,5000)
+ }
+ for(const m of list(d.matches))if(Array.isArray(m)&&/^am\d+$/.test(m[0])&&/^[\w-]{11}$/.test(m[1])&&!matches.has(m[0])&&matches.size<450)matches.set(m[0],m[1])
+ if(d.profile&&typeof d.profile==='object'){
+  if(typeof d.profile.name==='string'&&d.profile.name.trim())profile.name=d.profile.name.trim().slice(0,30)
+  if(okPhoto(d.profile.photo))profile.photo=d.profile.photo
+ }
+ localStorage.fav=JSON.stringify(fav);localStorage.recent=JSON.stringify(recent);saveLists()
+ remember('matches',Array.from(matches));remember('profile',profile)
+ if(typeof d.market==='string'&&markets[d.market])localStorage.market=d.market
+}
+async function saveBackup(){
+ const text=JSON.stringify(backup()),name='Bruma-respaldo-'+new Date().toISOString().slice(0,10)+'.json'
+ if(window.showSaveFilePicker){
+  try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Respaldo de Bruma',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();return true}
+  catch(e){if(e.name==='AbortError')return false}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true
+}
+function editProfile(){
+ const d=element('dialog');d.id='profileBox';const draft={name:profile.name,photo:profile.photo}
+ d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
+ document.body.append(d)
+ const q=a=>d.querySelector('[data-a='+a+']'),name=d.querySelector('input[type=text]'),file=d.querySelector('input[type=file]')
+ const paint=()=>{faceInto(d.querySelector('.face'),{name:name.value,photo:draft.photo});q('nophoto').hidden=!draft.photo}
+ let want='';name.value=draft.name;name.oninput=paint;paint()
+ q('pick').onclick=()=>{want='photo';file.accept='image/*';file.click()}
+ q('import').onclick=()=>{want='data';file.accept='.json,application/json';file.click()}
+ q('nophoto').onclick=()=>{draft.photo='';paint()}
+ file.onchange=async()=>{
+  const f=file.files[0];file.value='';if(!f)return
+  try{
+   if(want==='photo'){draft.photo=await readPhoto(f);paint();q('status').textContent=''}
+   else{if(f.size>5e6)throw Error('tamaño');restore(JSON.parse(await f.text()));q('status').textContent='Datos importados. Recargando…';setTimeout(()=>location.reload(),900)}
+  }catch{q('status').textContent=want==='photo'?'No se pudo leer esa imagen.':'Ese archivo no es un respaldo de Bruma.'}
+ }
+ q('export').onclick=async()=>{if(await saveBackup())q('status').textContent='Respaldo guardado. Copialo a la otra PC e importalo desde esta misma ventana.'}
+ q('cancel').onclick=()=>d.close()
+ q('save').onclick=()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();d.close()}
+ d.onclose=()=>d.remove();d.showModal()
+}
+$('me').onclick=editProfile;paintProfile()
+// Favoritos en YouTube: arma una lista temporal (hasta 50 videos) que la persona guarda en su cuenta desde el navegador.
+let youtubeList=''
+function resetYoutubeList(){youtubeList='';$('toYoutube').disabled=false;$('toYoutube').innerHTML=icon('out')+'Abrir mis favoritos en YouTube';$('favnote').textContent=''}
+function openYoutubeList(){window.open(youtubeList,'_blank','noopener');const said=$('favnote').textContent;resetYoutubeList();$('favnote').textContent=said}
+$('toYoutube').onclick=async()=>{
+ if(youtubeList){openYoutubeList();return}
+ const b=$('toYoutube'),tracks=fav.filter(t=>!t.kind),id=token
+ if(!tracks.length){$('favnote').textContent='Todavía no guardaste canciones en favoritos.';return}
+ const ids=[];let missing=0,searched=false
+ b.disabled=true
+ for(const t of tracks){
+  if(ids.length>=50)break
+  let v=recording(t)
+  if(!v){searched=true;$('favnote').textContent='Buscando en YouTube · '+(ids.length+missing+1)+' de '+Math.min(tracks.length,50)+'…';try{v=await resolveVideo(t)}catch{missing++;continue}
+   if(id!==token)return}
+  if(/^[\w-]{11}$/.test(v)&&!ids.includes(v))ids.push(v)
+ }
+ b.disabled=false
+ if(!ids.length){$('favnote').textContent='No encontré esas canciones en YouTube.';return}
+ youtubeList='https://www.youtube.com/watch_videos?video_ids='+ids.join(',')
+ $('favnote').textContent=ids.length+(ids.length===1?' canción':' canciones')+'. En YouTube, guardá la lista en tu cuenta desde su menú.'+(tracks.length>50?' YouTube admite 50 por lista: van las primeras 50.':'')+(missing?' No encontré '+missing+'.':'')
+ // Si hubo que buscar, el navegador ya no deja abrir la ventana sin otro clic.
+ if(searched)b.innerHTML=icon('out')+'Abrir la lista en YouTube';else openYoutubeList()
+}
 let last=saved('session'),resume=saved('resume');let initial=cached('trend-ar').items;current=last.current||initial[0];queue=last.queue||initial.slice(1)
 if(resume.id===current.id&&resume.p>4){seek=resume.p;$('saved').textContent='Retomar en '+Math.floor(seek/60)+':'+String(Math.floor(seek%60)).padStart(2,'0')}
 sync();view(0)

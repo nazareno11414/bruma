@@ -66,6 +66,9 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 - Busca en YouTube y reproduce con el reproductor oficial de YouTube.
 - "Mix infinito": una cola que se va completando sola.
 - Favoritos, historial y listas propias, guardados en tu PC.
+- Perfil local con tu nombre y tu foto. No hay cuentas ni inicio de sesión: queda en tu PC.
+- Exportar e importar tus datos (perfil, favoritos, listas e historial) en un archivo, para pasarte a otra PC. Se hace desde el botón de tu perfil, arriba a la derecha. Los audios que importaste no se incluyen.
+- "Abrir mis favoritos en YouTube": arma una lista temporal con hasta 50 favoritos y la abre en tu navegador, donde podés guardarla en tu cuenta de YouTube. Bruma no accede a tu cuenta.
 - Radios en vivo y tus propios archivos de audio, sin video.
 - Modo mini siempre visible y temporizador de apagado.
 
