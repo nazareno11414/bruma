@@ -620,15 +620,17 @@ function editProfile(toKey=false){
  keyState()
  q('keysave').onclick=async()=>{
   const k=q('key').value.trim()
-  if(!/^[\w-]{30,60}$/.test(k)){q('keystatus').textContent='Eso no parece una clave de la API de YouTube.';return}
+  if(!/^[\w-]{30,60}$/.test(k)){q('keystatus').textContent='Eso no parece una clave de la API de YouTube.';return false}
+  let ok=false
   q('keystatus').textContent='Probando la clave…';q('keysave').disabled=true
-  try{await officialSearch('musica',k);localStorage.ytKey=k;keyState();q('keystatus').textContent='La clave funciona. Ya podés buscar y reproducir.'}
+  try{await officialSearch('musica',k);localStorage.ytKey=k;keyState();ok=true;q('keystatus').textContent='La clave funciona. Ya podés buscar y reproducir.'}
   catch(e){q('keystatus').textContent=e.message==='403'?'Google rechazó la clave: revisá que la API "YouTube Data API v3" esté habilitada y que quede cuota.':e.message==='400'?'Google no reconoce esa clave.':'No se pudo probar la clave. Revisá tu conexión.'}
-  q('keysave').disabled=false
+  q('keysave').disabled=false;return ok
  }
  q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();q('keystatus').textContent='Clave quitada. Sin clave no se puede buscar ni reproducir canciones nuevas.'}
  q('cancel').onclick=()=>d.close()
- q('save').onclick=()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();d.close()}
+ // "Guardar" también guarda una clave pegada y sin probar; si Google la rechaza, la ventana queda abierta con el motivo.
+ q('save').onclick=async()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();if(q('key').value.trim()&&!await q('keysave').onclick())return;d.close()}
  d.onclose=()=>d.remove();d.showModal()
  if(toKey){q('keytitle').scrollIntoView();q('key').focus()}
 }
