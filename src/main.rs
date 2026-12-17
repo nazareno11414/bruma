@@ -57,7 +57,7 @@ fn run(server: Server, host: &'static str, threads: usize) {
                     ),
                     "/seed" => ("application/json", include_str!("seed.json").into(), 200),
                     "/version" => ("application/json", version::status(), 200),
-                    u if u.starts_with("/feed/") || u.starts_with("/search?q=") => {
+                    u if u.starts_with("/feed/") => {
                         match backend::request(u) {
                             Some(body) => ("application/json", body, 200),
                             None => ("application/json", "[]".into(), 502),

@@ -30,6 +30,17 @@ body.mini #song{margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-
 body.mini #artist{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mini #heart{display:none}
 body.mini .controls{grid-area:2/2;margin:0;justify-content:flex-start;zoom:.56;align-self:start}
+/* Con video de YouTube el reproductor no baja de 356x200, el mínimo que piden sus reglas. */
+body.mini.minivideo aside{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 10px;align-content:start}
+body.mini.minivideo #screen{grid-area:1/1/2/4;width:100%;min-width:356px;height:200px;aspect-ratio:auto}
+body.mini.minivideo aside>.flex:has(#song){grid-area:2/1;padding-right:0;align-self:center}
+body.mini.minivideo .controls{grid-area:2/2;align-self:center}
+body.mini.minivideo #mini{position:static;grid-area:2/3;align-self:center}
+/* Radio o audio propio: sin video, una sola columna. */
+body.mini:not(.minivideo) aside{grid-template-columns:minmax(0,1fr)}
+body.mini:not(.minivideo) aside>.flex:has(#song){grid-area:1/1}
+body.mini:not(.minivideo) .controls{grid-area:2/1}
+body.mini:not(.minivideo) #screen,body.mini audio{display:none}
 /*DISCOVERY_STYLE*/
 /* Controles de Bruma */
 :root{--ring:inset 0 1px 0 #ffffff14,inset 0 0 0 1px #ffffff0b;--cream:linear-gradient(124deg,#eadbff,#c4a7ff 72%,#cda8ff)}
@@ -174,6 +185,9 @@ body.mini #me{display:none}
 #profileBox button.pill{background:var(--cream);color:#241337;padding:9px 18px}
 #profileBox .end{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 #profileBox [role=status]:empty{display:none}
+#profileBox .steps{margin:10px 0 2px;padding-left:20px;font-size:13px;color:#cfc9dc;line-height:1.55}
+#profileBox a{color:var(--accent);display:inline;padding:0;margin:0;background:none;box-shadow:none}
+.connect{margin-left:8px;padding:6px 12px;border-radius:11px;background:#c199ff22;color:#e2d0ff;font-size:13px;font-weight:600}
 #profileBox .boot{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:14px;cursor:pointer}
 #profileBox .boot[hidden]{display:none}
 #profileBox .boot input{width:17px;height:17px;accent-color:#b995f5}
@@ -278,7 +292,7 @@ $('mute').onclick=()=>{
 if(window.chrome?.webview){
 let miniButton=document.createElement('button');miniButton.id='mini';miniButton.title='Siempre visible';miniButton.innerHTML=icon('mini')+'Mini';$('link').before(miniButton)
 miniButton.onclick=()=>chrome.webview.postMessage('mini')
-chrome.webview.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('autostart:')){const c=document.querySelector('#profileBox [data-a=boot]');if(c){c.checked=e.data.endsWith('1');c.closest('label').hidden=false}return}let mini=e.data==='mini';document.body.classList.toggle('mini',mini);miniButton.innerHTML=mini?icon('expand')+'Ampliar':icon('mini')+'Mini';scrollTo(0,0);document.querySelector('aside').scrollTop=0})}
+chrome.webview.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('autostart:')){const c=document.querySelector('#profileBox [data-a=boot]');if(c){c.checked=e.data.endsWith('1');c.closest('label').hidden=false}return}let mini=e.data==='mini';document.body.classList.toggle('mini',mini);miniShape();miniButton.innerHTML=mini?icon('expand')+'Ampliar':icon('mini')+'Mini';scrollTo(0,0);document.querySelector('aside').scrollTop=0})}
 
 let home=[],rows=[],queue=[],back=[],current,player,ready=false,mode=0,token=0,loop=false,waiting=false
 const saved=k=>JSON.parse(localStorage.getItem(k)||'[]'),fav=saved('fav'),recent=saved('recent'),input=$('find').querySelector('input')
@@ -316,7 +330,7 @@ scrollTo(0,0)}
 async function search(q){
 q=q.trim();if(!q)return;input.value=q;view(3);let id=token;$('heading').textContent='Buscando…';$('list').replaceChildren();rows=[]
 try{let a=await youtube(q);if(id!==token)return;rows=a;$('heading').textContent='Resultados para “'+q+'”';render()}
-catch{if(id!==token)return;$('heading').textContent='No se pudo cargar. Puede ser tu conexión o un cambio en el servicio.'}
+catch(e){if(id!==token)return;$('heading').textContent=searchProblem(e);keyButton($('heading'),e)}
 if(id===token){let a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent='Ver más en YouTube ↗';$('list').append(a)}}
 $('find').onsubmit=e=>{e.preventDefault();if(mode!==4)search(input.value)}
 function sync(){
@@ -396,12 +410,14 @@ function error(fromPlayer=false){
  }
 }
 function stopVideo(){clearTimeout(timeout);if(player?.destroy)player.destroy();player=null;ready=false;waiting=false;$('screen').innerHTML='<div id=video></div>'}
+// En mini, la ventana es alta si hay video de YouTube y una tira si es radio o audio propio.
+function miniShape(){const m=document.body.classList.contains('mini'),v=m&&!!current&&!current.kind;document.body.classList.toggle('minivideo',v);if(m&&window.chrome&&chrome.webview)chrome.webview.postMessage(v?'mini:tall':'mini:short')}
 async function start(t,remember=true,pos=0){
 let id=++sessionToken;clearTimeout(skipTimer);clearTimeout(preloadTimer);if(ready)player.pauseVideo()
 if(!pos)localStorage.removeItem('resume')
 if(remember&&current&&current.id!==t.id)back.push(current)
 audio.pause();audio.removeAttribute('src');audio.load();if(blob)URL.revokeObjectURL(blob)
-current=t;seek=pos;loaded=true;sync();highlight();state(false);$('msg').textContent='';$('saved').textContent='';document.querySelector('aside').scrollTop=0
+current=t;seek=pos;loaded=true;miniShape();sync();highlight();state(false);$('msg').textContent='';$('saved').textContent='';document.querySelector('aside').scrollTop=0
 if(t.kind){
 stopVideo()
 try{let data=t.kind==='file'?await storeFile('get',t.id):null;if(id!==sessionToken)return
@@ -409,7 +425,7 @@ audio.src=t.url||(blob=URL.createObjectURL(data));if(pos)audio.currentTime=pos;a
 return}
 if(t.art&&!recording(t)){
  $('msg').textContent='Buscando la canción en YouTube…'
- try{await resolveVideo(t)}catch{if(id===sessionToken)error();return}
+ try{await resolveVideo(t)}catch(e){if(id===sessionToken){if(e.message==='sin-clave'||e.message==='403'){loaded=false;state(false);$('msg').textContent=searchProblem(e);keyButton($('msg'),e)}else error()}return}
  if(id!==sessionToken)return
  $('msg').textContent='';$('link').href=external(t)
 }
@@ -578,9 +594,10 @@ async function saveBackup(){
  }
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true
 }
-function editProfile(){
+function editProfile(toKey=false){
+ if(document.getElementById('profileBox'))return
  const d=element('dialog');d.id='profileBox';const draft={name:profile.name,photo:profile.photo}
- d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><label class=boot hidden><input type=checkbox data-a=boot> Abrir Bruma al iniciar Windows</label><h4>Clave de YouTube (opcional)</h4><div class=muted>Bruma funciona sin clave. Si cargás la tuya, la búsqueda usa la API oficial de YouTube. Queda en esta PC y no se incluye al exportar.</div><div class=who><input type=password data-a=key maxlength=60 autocomplete=off spellcheck=false placeholder="Pegá tu clave" aria-label="Clave de la API de YouTube"><button type=button data-a=keysave>Guardar y probar</button><button type=button data-a=keydrop>Quitar</button></div><div class=muted data-a=keystatus role=status></div><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
+ d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><label class=boot hidden><input type=checkbox data-a=boot> Abrir Bruma al iniciar Windows</label><h4 data-a=keytitle>Conectá tu clave de YouTube</h4><div class=muted>Bruma busca y reproduce canciones con la API oficial de YouTube, usando tu propia clave gratuita. Queda en esta PC y no se incluye al exportar.</div><ol class=steps><li>Entrá a <a href="https://console.cloud.google.com/" target=_blank rel=noopener>Google Cloud Console</a> y creá un proyecto.</li><li>En la biblioteca de APIs, habilitá <b>YouTube Data API v3</b>.</li><li>En Credenciales, creá una <b>clave de API</b> y pegala acá.</li></ol><div class=who><input type=password data-a=key maxlength=60 autocomplete=off spellcheck=false placeholder="Pegá tu clave" aria-label="Clave de la API de YouTube"><button type=button data-a=keysave>Guardar y probar</button><button type=button data-a=keydrop>Quitar</button></div><div class=muted data-a=keystatus role=status></div><div class=muted>Al buscar aceptás las <a href="https://www.youtube.com/t/terms" target=_blank rel=noopener>Condiciones del Servicio de YouTube</a>. Google trata tus búsquedas según su <a href="https://policies.google.com/privacy" target=_blank rel=noopener>Política de Privacidad</a>.</div><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
  document.body.append(d)
  const q=a=>d.querySelector('[data-a='+a+']'),name=d.querySelector('input[type=text]'),file=d.querySelector('input[type=file]')
  const paint=()=>{faceInto(d.querySelector('.face'),{name:name.value,photo:draft.photo});q('nophoto').hidden=!draft.photo}
@@ -605,16 +622,19 @@ function editProfile(){
   const k=q('key').value.trim()
   if(!/^[\w-]{30,60}$/.test(k)){q('keystatus').textContent='Eso no parece una clave de la API de YouTube.';return}
   q('keystatus').textContent='Probando la clave…';q('keysave').disabled=true
-  try{await officialSearch('musica',k);localStorage.ytKey=k;apiPause=0;keyState();q('keystatus').textContent='La clave funciona. La búsqueda ya usa la API oficial.'}
+  try{await officialSearch('musica',k);localStorage.ytKey=k;keyState();q('keystatus').textContent='La clave funciona. Ya podés buscar y reproducir.'}
   catch(e){q('keystatus').textContent=e.message==='403'?'Google rechazó la clave: revisá que la API "YouTube Data API v3" esté habilitada y que quede cuota.':e.message==='400'?'Google no reconoce esa clave.':'No se pudo probar la clave. Revisá tu conexión.'}
   q('keysave').disabled=false
  }
- q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();q('keystatus').textContent='Clave quitada. La búsqueda vuelve al método sin clave.'}
+ q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();q('keystatus').textContent='Clave quitada. Sin clave no se puede buscar ni reproducir canciones nuevas.'}
  q('cancel').onclick=()=>d.close()
  q('save').onclick=()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();d.close()}
  d.onclose=()=>d.remove();d.showModal()
+ if(toKey){q('keytitle').scrollIntoView();q('key').focus()}
 }
-$('me').onclick=editProfile;paintProfile()
+$('me').onclick=()=>editProfile();paintProfile()
+// Primera vez sin clave: se ofrece conectarla. El puerto de pruebas no lo muestra.
+if(!apiKey()&&!localStorage.keyAsked&&location.port!=='38551')setTimeout(()=>{localStorage.keyAsked='1';if(!document.querySelector('dialog'))editProfile(true)},1500)
 // Favoritos en YouTube: arma una lista temporal (hasta 50 videos) que la persona guarda en su cuenta desde el navegador.
 let youtubeList=''
 function resetYoutubeList(){youtubeList='';$('toYoutube').disabled=false;$('toYoutube').innerHTML=icon('out')+'Abrir mis favoritos en YouTube';$('favnote').textContent=''}

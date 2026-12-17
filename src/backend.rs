@@ -28,51 +28,6 @@ fn get(url: &str) -> Option<String> {
         .ok()
 }
 
-fn collect(v: &Value, out: &mut Vec<Value>) {
-    match v {
-        Value::Array(a) => {
-            for x in a {
-                collect(x, out)
-            }
-        }
-        Value::Object(m) => {
-            if let Some(r) = m.get("videoRenderer") {
-                let id = &r["videoId"];
-                if id.is_string() && !out.iter().any(|x| x["id"] == *id) {
-                    out.push(json!({"id":id,"artist":r["ownerText"]["runs"][0]["text"],"title":r["title"]["runs"][0]["text"],"time":r["lengthText"]["simpleText"]}));
-                }
-            } else {
-                for x in m.values() {
-                    collect(x, out)
-                }
-            }
-        }
-        _ => (),
-    }
-}
-fn search(q: &str) -> Option<String> {
-    if q.len() > 1000
-        || q.is_empty()
-        || !q
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || b"%_-.".contains(&c))
-    {
-        return None;
-    }
-    let page = get(&format!(
-        "https://www.youtube.com/results?search_query={q}&hl=es&gl=AR"
-    ))?;
-    let data = page
-        .split_once("var ytInitialData = ")?
-        .1
-        .split_once(";</script>")?
-        .0;
-    let root: Value = serde_json::from_str(data).ok()?;
-    let mut rows = vec![];
-    collect(&root["contents"], &mut rows);
-    serde_json::to_string(&rows).ok()
-}
-
 fn charts(key: &str) -> Option<String> {
     let mut parts = key.split('-');
     let kind = parts.next()?;
@@ -156,17 +111,13 @@ pub fn request(url: &str) -> Option<String> {
         map.entry(key).or_default().clone()
     };
     let mut val = slot.lock().ok()?;
-    let ttl = if url.starts_with("/feed/") { 1800 } else { 900 };
+    let ttl = 1800;
     if let Some((time, body)) = val.as_ref() {
         if time.elapsed().as_secs() < ttl {
             return Some(body.clone());
         }
     }
-    let result = if let Some(q) = url.strip_prefix("/search?q=") {
-        search(q)
-    } else {
-        charts(url.strip_prefix("/feed/")?)
-    };
+    let result = charts(url.strip_prefix("/feed/")?);
     if let Some(ref body) = result {
         if body != "[]" {
             *val = Some((Instant::now(), body.clone()))

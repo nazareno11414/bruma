@@ -52,11 +52,17 @@ function cached(key){
  if(key.startsWith('trend-'))v.items=v.items.map(cleanTrend)
  memory.set(key,v);return v
 }
-function queryUrl(q){return '/search?q='+encodeURIComponent(q).replace(/[!'()*~]/g,x=>'%'+x.charCodeAt(0).toString(16))}
-// Búsqueda con la API oficial de YouTube, solo si la persona cargó su propia clave en el perfil.
+// La búsqueda usa solo la API oficial de YouTube, con la clave que cada persona conecta en su perfil.
 // La clave queda en esta PC y viaja únicamente a Google, en un encabezado.
 const apiKey=()=>{const k=localStorage.ytKey||'';return /^[\w-]{30,60}$/.test(k)?k:''}
-let apiPause=0
+function searchProblem(e){
+ const m=e&&e.message
+ return m==='sin-clave'?'Para buscar y reproducir canciones, conectá tu clave de YouTube.':m==='403'?'Tu clave de YouTube se quedó sin cuota por hoy o fue rechazada. La cuota se renueva cada día.':'No se pudo cargar. Puede ser tu conexión o un cambio en el servicio.'
+}
+function keyButton(box,e){
+ if(!e||(e.message!=='sin-clave'&&e.message!=='403'))return
+ const b=element('button','connect',apiKey()?'Revisar clave':'Conectar clave');b.onclick=()=>editProfile(true);box.append(' ',b)
+}
 const plain=s=>new DOMParser().parseFromString(String(s||''),'text/html').documentElement.textContent
 function isoClock(iso){
  const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso||'');if(!m)return ''
@@ -78,9 +84,9 @@ function youtube(q){
  let k=q.trim().replace(/\s+/g,' ').toLowerCase(),hit=queryCache.get(k)
  if(hit&&Date.now()-hit.at<900000)return Promise.resolve(hit.data)
  if(requests.has(k))return requests.get(k)
- const page=()=>fetch(queryUrl(q)).then(r=>{if(!r.ok)throw Error();return r.json()}),key=apiKey()
- // Si la clave falla o se quedó sin cuota, se usa el método sin clave y no se reintenta por una hora.
- const p=(key&&Date.now()>apiPause?officialSearch(q,key).catch(()=>{apiPause=Date.now()+3600000;return page()}):page()).then(res=>{
+ const key=apiKey()
+ if(!key)return Promise.reject(Error('sin-clave'))
+ const p=officialSearch(q,key).then(res=>{
  const data=res.filter(t=>t.title&&/^[\w-]{11}$/.test(t.id))
  if(queryCache.size>=60)queryCache.delete(queryCache.keys().next().value)
  if(data.length)queryCache.set(k,{data,at:Date.now()})
@@ -90,7 +96,8 @@ function youtube(q){
 }
 async function feed(key){
  const prior=cached(key)
- if(prior&&Date.now()-prior.at<1800000)return prior
+ // Las selecciones por género se buscan en YouTube y gastan cuota de la clave: se guardan una semana.
+ if(prior&&Date.now()-prior.at<(queryGenre[key]?604800000:1800000))return prior
  if(pending.has(key))return pending.get(key)
  let req=(async()=>{
  try{
@@ -108,7 +115,7 @@ async function feed(key){
  if(!data.items.length)throw Error()
  data.at=Date.now()
  memory.set(key,data)
- if(key==='trend-ar'||key==='top-ar')remember('chart_'+key,data)
+ if(key==='trend-ar'||key==='top-ar'||queryGenre[key])remember('chart_'+key,data)
  return data
  }catch(e){if(prior)return prior;throw e}
  finally{pending.delete(key)}

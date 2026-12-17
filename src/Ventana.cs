@@ -15,17 +15,22 @@ class Bruma:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  WebView2 w=new WebView2();
  string origin="http://localhost:38549/";
- bool test,mini;
+ bool test,mini,tall=true;
  Rectangle before;
  FormWindowState previous;
+ // Con video, el área útil deja 356x200 para el reproductor de YouTube; sin video es una tira.
+ void SizeMini(){
+  float s;using(var g=CreateGraphics())s=g.DpiX/96f;
+  ClientSize=new Size((int)Math.Ceiling(376*s),(int)Math.Ceiling((tall?272:96)*s));
+ }
  void ToggleMini(){
   mini=!mini;
   if(mini){
    previous=WindowState;
    before=previous==FormWindowState.Normal?Bounds:RestoreBounds;
    var area=Screen.FromControl(this).WorkingArea;
-   WindowState=FormWindowState.Normal;MinimumSize=new Size(300,124);
-   Bounds=new Rectangle(test?-4000:area.Right-382,area.Bottom-146,370,134);
+   WindowState=FormWindowState.Normal;MinimumSize=new Size(200,100);SizeMini();
+   Location=new Point(test?-4000:area.Right-Width-12,area.Bottom-Height-12);
   }else{
    MinimumSize=new Size(875,620);Bounds=before;WindowState=previous;
   }
@@ -46,6 +51,11 @@ class Bruma:Form {
  }
  void Message(string m){
   if(m=="\"mini\""){ToggleMini();return;}
+  if(m=="\"mini:tall\""||m=="\"mini:short\""){
+   bool want=m=="\"mini:tall\"";
+   if(want!=tall){tall=want;if(mini){int r=Right,b=Bottom;SizeMini();Location=new Point(r-Width,b-Height);}}
+   return;
+  }
   if(m=="\"autostart:on\"")SetAutostart(true);
   else if(m=="\"autostart:off\"")SetAutostart(false);
   else if(m!="\"autostart?\"")return;
