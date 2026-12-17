@@ -374,11 +374,21 @@ function state(on){document.body.classList.toggle("isPlaying",on);play.innerHTML
 let failedInMix=0,skipTimer
 function heard(){clearTimeout(skipTimer);failedInMix=0;warmUp();extendMix();state(true);$('msg').textContent='';let i=recent.findIndex(x=>x.id===current.id);if(i>=0)recent.splice(i,1);recent.unshift(current);recent.splice(100);localStorage.recent=JSON.stringify(recent);if(mode===2)render()}
 function pause(){if(ready)player.pauseVideo();audio.pause()}
-function error(){
+// Videos que YouTube no dejó reproducir en esta sesión, por canción del catálogo.
+const unplayable=new Map()
+function error(fromPlayer=false){
  if(!loaded)return
  loaded=false;state(false)
  if(current.art){
-   matches.delete(current.id);remember('matches',Array.from(matches));$('link').href=external(current);otherVersions(current)
+   const failed=recording(current),tried=unplayable.get(current.id)||new Set()
+   matches.delete(current.id);remember('matches',Array.from(matches));$('link').href=external(current)
+   // Si el reproductor rechazó ese video (borrado, bloqueado o sin permiso), se prueba con la siguiente coincidencia.
+   if(fromPlayer&&failed&&tried.size<3){
+    tried.add(failed);unplayable.set(current.id,tried)
+    start(current,false).then(()=>{if(!loaded)return;$('msg').textContent='Ese video no está disponible. Probando otra versión…'})
+    return
+   }
+   otherVersions(current)
  }else $('msg').textContent=current.kind?'No se pudo reproducir el audio. Probá otra pista o emisora.':'No se pudo reproducir acá. Abrí el enlace de YouTube o pasá al siguiente tema.'
  if(mixOn&&++failedInMix<=3){
    $('msg').textContent='Tema no disponible. Pasando al siguiente…'
@@ -414,7 +424,7 @@ audio.onplaying=()=>{if(current.kind)heard()};audio.onpause=()=>{if(current.kind
 audio.onerror=()=>{if(current.kind&&audio.hasAttribute('src'))error()}
 window.onYouTubeIframeAPIReady=()=>{if(current.kind||player||!recording(current))return;player=new YT.Player('video',{host:'https://www.youtube-nocookie.com',videoId:recording(current),playerVars:{autoplay:1,start:Math.floor(seek),playsinline:1,origin:location.origin},events:{
 onReady:e=>{if(player!==e.target)return;ready=true;volume();if(!recording(current))return;if(player.getVideoData().video_id!==recording(current))player.loadVideoById(recording(current),seek);else player.playVideo()},
-onError:e=>{if(e.target===player)error()},onStateChange:e=>{
+onError:e=>{if(e.target===player)error(true)},onStateChange:e=>{
 if(e.target!==player||current.kind||!recording(current)||player.getVideoData().video_id!==recording(current))return
 if(e.data===1)heard();else state(false)
 if(e.data===0){localStorage.removeItem('resume');if(loop)player.playVideo();else next()}
@@ -453,7 +463,9 @@ async function resolveVideo(t){
  const choices=await youtube(lookup(t))
  const artist=t.artist.split(/, | & | x | feat\. /i)[0],song=t.title.split(/\s+[\[(]/)[0]
  let best=null,score=-1
+ const skip=unplayable.get(t.id)
  choices.slice(0,12).forEach((x,i)=>{
+  if(skip&&skip.has(x.id))return
   const name=normal(x.title),owner=normal(x.artist),all=name+' '+owner
   let track=words(song,all),who=words(artist,all)
   if(track<0.5||who<0.32)return
