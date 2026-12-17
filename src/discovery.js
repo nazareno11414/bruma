@@ -53,11 +53,34 @@ function cached(key){
  memory.set(key,v);return v
 }
 function queryUrl(q){return '/search?q='+encodeURIComponent(q).replace(/[!'()*~]/g,x=>'%'+x.charCodeAt(0).toString(16))}
+// Búsqueda con la API oficial de YouTube, solo si la persona cargó su propia clave en el perfil.
+// La clave queda en esta PC y viaja únicamente a Google, en un encabezado.
+const apiKey=()=>{const k=localStorage.ytKey||'';return /^[\w-]{30,60}$/.test(k)?k:''}
+let apiPause=0
+const plain=s=>new DOMParser().parseFromString(String(s||''),'text/html').documentElement.textContent
+function isoClock(iso){
+ const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso||'');if(!m)return ''
+ const h=+m[1]||0,mi=+m[2]||0,s=String(+m[3]||0).padStart(2,'0')
+ return h?h+':'+String(mi).padStart(2,'0')+':'+s:mi+':'+s
+}
+async function officialSearch(q,key){
+ const base='https://www.googleapis.com/youtube/v3/',headers={'X-Goog-Api-Key':key}
+ const r=await fetch(base+'search?part=snippet&type=video&maxResults=20&regionCode=AR&relevanceLanguage=es&q='+encodeURIComponent(q),{headers})
+ if(!r.ok)throw Error(String(r.status))
+ const found=((await r.json()).items||[]).filter(x=>x.id&&/^[\w-]{11}$/.test(x.id.videoId)),times={}
+ try{
+  const d=await fetch(base+'videos?part=contentDetails&id='+found.map(x=>x.id.videoId).join(','),{headers})
+  if(d.ok)for(const v of (await d.json()).items||[])times[v.id]=isoClock(v.contentDetails&&v.contentDetails.duration)
+ }catch{}
+ return found.map(x=>({id:x.id.videoId,title:plain(x.snippet.title),artist:plain(x.snippet.channelTitle),time:times[x.id.videoId]||''}))
+}
 function youtube(q){
  let k=q.trim().replace(/\s+/g,' ').toLowerCase(),hit=queryCache.get(k)
  if(hit&&Date.now()-hit.at<900000)return Promise.resolve(hit.data)
  if(requests.has(k))return requests.get(k)
- const p=fetch(queryUrl(q)).then(r=>{if(!r.ok)throw Error();return r.json()}).then(res=>{
+ const page=()=>fetch(queryUrl(q)).then(r=>{if(!r.ok)throw Error();return r.json()}),key=apiKey()
+ // Si la clave falla o se quedó sin cuota, se usa el método sin clave y no se reintenta por una hora.
+ const p=(key&&Date.now()>apiPause?officialSearch(q,key).catch(()=>{apiPause=Date.now()+3600000;return page()}):page()).then(res=>{
  const data=res.filter(t=>t.title&&/^[\w-]{11}$/.test(t.id))
  if(queryCache.size>=60)queryCache.delete(queryCache.keys().next().value)
  if(data.length)queryCache.set(k,{data,at:Date.now()})
@@ -94,7 +117,7 @@ async function feed(key){
 }
 function source(key,v){
  if(key.startsWith('yt-'))return 'Selección de YouTube'
- const type=key.startsWith('trend-')?'YouTube · Kworb':key.startsWith('top-')?'Apple Music':'iTunes · '+markets[key.split('-')[1]]
+ const type=key.startsWith('trend-')?'Apple Music · Videos':key.startsWith('top-')?'Apple Music':'iTunes · '+markets[key.split('-')[1]]
  let d=String(v.date||'').includes('EST')||String(v.date||'').includes('EDT')?new Date(v.date.slice(0,10)+'T12:00:00'):new Date(v.date)
  return type+(isNaN(+d)?'':' · '+d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}))
 }

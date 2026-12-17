@@ -121,7 +121,7 @@ El resultado tiene que coincidir con el que figura en la página de la versión.
 
 ## Aviso
 
-Bruma es un proyecto personal. No está afiliado ni respaldado por YouTube, Google, Apple, Kworb, Spotify ni por las radios que incluye.
+Bruma es un proyecto personal. No está afiliado ni respaldado por YouTube, Google, Apple, Spotify ni por las radios que incluye.
 
 Las listas y la búsqueda se obtienen de páginas y fuentes públicas de esos servicios. Si alguno cambia, partes de Bruma pueden dejar de cargar hasta que se publique una versión nueva. La disponibilidad de cada video depende de YouTube y de su titular.
 
@@ -139,12 +139,24 @@ La app queda en `dist\Bruma`. Para generar el instalador, con Inno Setup 6.3 o p
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=3.0.2 instalador\bruma.iss
 ```
 
+## Usar tu propia clave de YouTube (opcional)
+
+Bruma funciona sin clave. Si querés que la búsqueda use la API oficial de YouTube, podés cargar una clave tuya, gratuita:
+
+1. Entrá a [Google Cloud Console](https://console.cloud.google.com/) con tu cuenta de Google y creá un proyecto.
+2. En "APIs y servicios" → "Biblioteca", buscá **YouTube Data API v3** y habilitala.
+3. En "APIs y servicios" → "Credenciales", elegí "Crear credenciales" → "Clave de API".
+4. En Bruma, abrí tu perfil (arriba a la derecha), pegá la clave y tocá "Guardar y probar".
+
+Google da 10.000 unidades gratis por día y cada búsqueda gasta unas 100, así que alcanza para cerca de 100 búsquedas diarias. Reproducir una canción de los rankings también cuenta como una búsqueda la primera vez. Cuando la cuota se termina, Bruma sigue funcionando con el método sin clave hasta el día siguiente.
+
 ## Privacidad
 
 Bruma no tiene cuentas, publicidad ni telemetría, y no envía ningún dato al autor.
 
 - **Tus datos quedan en tu PC:** perfil, favoritos, listas, historial y audios importados se guardan en `%LOCALAPPDATA%\Bruma`. Solo salen de ahí si usás "Exportar", y el archivo lo guardás vos.
-- **Conexiones que hace la app:** para mostrar música se conecta desde tu PC a YouTube (búsqueda y reproductor oficial), a Kworb y Apple Music (rankings), y a la radio que elijas. Esos servicios ven tu dirección IP como cualquier sitio que visitás, y aplican sus propias políticas de privacidad.
+- **Conexiones que hace la app:** para mostrar música se conecta desde tu PC a YouTube (búsqueda y reproductor oficial), a Apple Music (tendencias y rankings), y a la radio que elijas. Esos servicios ven tu dirección IP como cualquier sitio que visitás, y aplican sus propias políticas de privacidad.
+- **Clave de YouTube (opcional):** si cargás tu propia clave, queda guardada solo en tu PC, no se incluye al exportar y se envía únicamente a Google para hacer las búsquedas.
 - **Aviso de versión nueva:** al abrirse, Bruma consulta a GitHub cuál es la última versión publicada. Esa consulta solo lleva el número de versión que tenés instalada.
 - **Instalación:** si tu PC no tiene Microsoft WebView2, el instalador lo descarga desde Microsoft.
 

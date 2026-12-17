@@ -166,6 +166,8 @@ body.mini #me{display:none}
 #profileBox .who{display:flex;align-items:center;gap:9px;margin:14px 0 12px;flex-wrap:wrap}
 #profileBox .face{width:64px;height:64px;font-size:26px}
 #profileBox .face svg{width:30px;height:30px}
+#profileBox{max-height:92vh;overflow:auto;scrollbar-width:thin}
+#profileBox input[type=password]{flex:1;min-width:150px;background:#1b1a23;border-radius:11px;padding:9px 12px;box-shadow:var(--ring);border:0;color:inherit}
 #profileBox input[type=text]{width:100%;background:#1b1a23;border-radius:11px;padding:11px 13px;box-shadow:var(--ring)}
 #profileBox button{background:#ffffff0d;box-shadow:var(--ring);padding:9px 13px;font-size:13px}
 #profileBox button:hover{background:#ffffff1c}
@@ -566,7 +568,7 @@ async function saveBackup(){
 }
 function editProfile(){
  const d=element('dialog');d.id='profileBox';const draft={name:profile.name,photo:profile.photo}
- d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><label class=boot hidden><input type=checkbox data-a=boot> Abrir Bruma al iniciar Windows</label><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
+ d.innerHTML='<h3>Tu perfil</h3><div class=muted>Se guarda solo en esta PC.</div><div class=who><span class=face></span><button type=button data-a=pick>Elegir foto</button><button type=button data-a=nophoto>Quitar foto</button></div><input type=text maxlength=30 placeholder="Tu nombre" aria-label="Tu nombre"><h4>Tus datos</h4><div class=muted>Llevá tu perfil, favoritos, listas e historial a otra PC. Los audios que importaste no se incluyen.</div><div class=who><button type=button data-a=export>Exportar</button><button type=button data-a=import>Importar</button></div><div class=muted data-a=status role=status></div><label class=boot hidden><input type=checkbox data-a=boot> Abrir Bruma al iniciar Windows</label><h4>Clave de YouTube (opcional)</h4><div class=muted>Bruma funciona sin clave. Si cargás la tuya, la búsqueda usa la API oficial de YouTube. Queda en esta PC y no se incluye al exportar.</div><div class=who><input type=password data-a=key maxlength=60 autocomplete=off spellcheck=false placeholder="Pegá tu clave" aria-label="Clave de la API de YouTube"><button type=button data-a=keysave>Guardar y probar</button><button type=button data-a=keydrop>Quitar</button></div><div class=muted data-a=keystatus role=status></div><div class=end><button type=button data-a=cancel>Cancelar</button><button type=button class=pill data-a=save>Guardar</button></div><input type=file hidden>'
  document.body.append(d)
  const q=a=>d.querySelector('[data-a='+a+']'),name=d.querySelector('input[type=text]'),file=d.querySelector('input[type=file]')
  const paint=()=>{faceInto(d.querySelector('.face'),{name:name.value,photo:draft.photo});q('nophoto').hidden=!draft.photo}
@@ -584,6 +586,18 @@ function editProfile(){
  q('export').onclick=async()=>{if(await saveBackup())q('status').textContent='Respaldo guardado. Copialo a la otra PC e importalo desde esta misma ventana.'}
  // La ventana de Windows es la que activa o quita el arranque automático; en un navegador la opción no aparece.
  if(window.chrome&&chrome.webview){q('boot').onchange=()=>chrome.webview.postMessage('autostart:'+(q('boot').checked?'on':'off'));chrome.webview.postMessage('autostart?')}
+ // Clave propia de la API de YouTube: se guarda solo si Google la acepta.
+ const keyState=()=>{q('keydrop').hidden=!apiKey();q('key').value='';q('key').placeholder=apiKey()?'Clave guardada':'Pegá tu clave'}
+ keyState()
+ q('keysave').onclick=async()=>{
+  const k=q('key').value.trim()
+  if(!/^[\w-]{30,60}$/.test(k)){q('keystatus').textContent='Eso no parece una clave de la API de YouTube.';return}
+  q('keystatus').textContent='Probando la clave…';q('keysave').disabled=true
+  try{await officialSearch('musica',k);localStorage.ytKey=k;apiPause=0;keyState();q('keystatus').textContent='La clave funciona. La búsqueda ya usa la API oficial.'}
+  catch(e){q('keystatus').textContent=e.message==='403'?'Google rechazó la clave: revisá que la API "YouTube Data API v3" esté habilitada y que quede cuota.':e.message==='400'?'Google no reconoce esa clave.':'No se pudo probar la clave. Revisá tu conexión.'}
+  q('keysave').disabled=false
+ }
+ q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();q('keystatus').textContent='Clave quitada. La búsqueda vuelve al método sin clave.'}
  q('cancel').onclick=()=>d.close()
  q('save').onclick=()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();d.close()}
  d.onclose=()=>d.remove();d.showModal()

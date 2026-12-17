@@ -73,47 +73,6 @@ fn search(q: &str) -> Option<String> {
     serde_json::to_string(&rows).ok()
 }
 
-fn trending(page: &str) -> Option<String> {
-    let date = page
-        .split_once("Videos trending in ")?
-        .1
-        .split_once(" | ")?
-        .1
-        .split_once('<')?
-        .0;
-    let rows = page
-        .split_once("class=\"music\"")?
-        .1
-        .split_once("</table>")?
-        .0;
-    let mut items = Vec::new();
-    for line in rows.split("watch?v=").skip(1) {
-        let Some((id, rest)) = line.split_once("\">") else {
-            continue;
-        };
-        if id.len() != 11
-            || !id
-                .bytes()
-                .all(|x| x.is_ascii_alphanumeric() || x == b'-' || x == b'_')
-        {
-            continue;
-        }
-        let Some((title, _)) = rest.split_once("</a>") else {
-            continue;
-        };
-        let title = title
-            .replace("&amp;", "&")
-            .replace("&#39;", "'")
-            .replace("&quot;", "\"")
-            .replace("&nbsp;", " ");
-        items.push(json!({"id":id,"title":title,"artist":"YouTube"}))
-    }
-    if items.is_empty() {
-        return None;
-    }
-    Some(json!({"date":date,"items":items}).to_string())
-}
-
 fn charts(key: &str) -> Option<String> {
     let mut parts = key.split('-');
     let kind = parts.next()?;
@@ -122,11 +81,9 @@ fn charts(key: &str) -> Option<String> {
         return None;
     }
     let page = match kind {
-        "trend" => {
-            return trending(&get(&format!(
-                "https://kworb.net/youtube/trending/{market}.html"
-            ))?)
-        }
+        "trend" => get(&format!(
+            "https://rss.marketingtools.apple.com/api/v2/{market}/music/most-played/50/music-videos.json"
+        ))?,
         "top" => get(&format!(
             "https://rss.marketingtools.apple.com/api/v2/{market}/music/most-played/100/songs.json"
         ))?,
@@ -163,7 +120,7 @@ fn charts(key: &str) -> Option<String> {
             if !art.starts_with("https://") || !art.contains(".mzstatic.com/") {
                 continue;
             }
-            items.push(json!({"id":format!("am{id}"),"artist":artist,"title":title,"art":art.replace("100x100bb.jpg","240x240bb.jpg").replace("170x170bb.png","240x240bb.jpg")}));
+            items.push(json!({"id":format!("am{id}"),"artist":artist,"title":title,"art":art.replace("100x100bb.jpg","240x240bb.jpg").replace("170x170bb.png","240x240bb.jpg").replace("100x56mv.jpg","480x270mv.jpg")}));
         }
     }
     if items.is_empty() {
