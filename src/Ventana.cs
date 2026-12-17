@@ -23,8 +23,8 @@ class Bruma:Form {
    previous=WindowState;
    before=previous==FormWindowState.Normal?Bounds:RestoreBounds;
    var area=Screen.FromControl(this).WorkingArea;
-   WindowState=FormWindowState.Normal;MinimumSize=new Size(396,450);
-   Bounds=new Rectangle(test?-4000:area.Right-448,area.Bottom-Math.Min(685,area.Height),430,Math.Min(665,area.Height));
+   WindowState=FormWindowState.Normal;MinimumSize=new Size(300,124);
+   Bounds=new Rectangle(test?-4000:area.Right-382,area.Bottom-146,370,134);
   }else{
    MinimumSize=new Size(875,620);Bounds=before;WindowState=previous;
   }
