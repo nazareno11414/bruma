@@ -70,6 +70,7 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 - Exportar e importar tus datos (perfil, favoritos, listas e historial) en un archivo, para pasarte a otra PC. Se hace desde el botón de tu perfil, arriba a la derecha. Los audios que importaste no se incluyen.
 - "Abrir mis favoritos en YouTube": arma una lista temporal con hasta 50 favoritos y la abre en tu navegador, donde podés guardarla en tu cuenta de YouTube. Bruma no accede a tu cuenta.
 - Transmisiones en vivo de YouTube: dejá un vivo sonando mientras usás la PC para otra cosa, con el modo mini siempre a la vista.
+- Letra sincronizada: con el botón "Letra", la línea que está sonando se resalta y avanza sola. Tocás una línea y el tema salta a ese momento. Las letras vienen de [LRCLIB](https://lrclib.net), una base abierta y comunitaria; no todas las canciones la tienen.
 - Radios en vivo y tus propios archivos de audio, sin video.
 - Modo mini compacto siempre visible y temporizador de apagado.
 - Opción para abrir Bruma al iniciar Windows, desde el botón de tu perfil.
@@ -122,9 +123,9 @@ El resultado tiene que coincidir con el que figura en la página de la versión.
 
 ## Aviso
 
-Bruma es un proyecto personal. No está afiliado ni respaldado por YouTube, Google, Apple, Spotify ni por las radios que incluye.
+Bruma es un proyecto personal. No está afiliado ni respaldado por YouTube, Google, Apple, Spotify, LRCLIB ni por las radios que incluye.
 
-Los rankings se obtienen de las listas públicas de Apple Music, y la búsqueda, de la API oficial de YouTube. Si alguno cambia, partes de Bruma pueden dejar de cargar hasta que se publique una versión nueva. La disponibilidad de cada video depende de YouTube y de su titular.
+Los rankings se obtienen de las listas públicas de Apple Music, y la búsqueda, de la API oficial de YouTube. Si alguno cambia, partes de Bruma pueden dejar de cargar hasta que se publique una versión nueva. La disponibilidad de cada video depende de YouTube y de su titular. Las letras pertenecen a sus autores: Bruma no las incluye ni las distribuye, sino que las pide a LRCLIB en el momento y las muestra solo en tu PC.
 
 ## Compilar desde el código
 
@@ -160,7 +161,7 @@ Al usar la búsqueda aceptás las [Condiciones del Servicio de YouTube](https://
 Bruma no tiene cuentas, publicidad ni telemetría, y no envía ningún dato al autor.
 
 - **Tus datos quedan en tu PC:** perfil, favoritos, listas, historial y audios importados se guardan en `%LOCALAPPDATA%\Bruma`. Solo salen de ahí si usás "Exportar", y el archivo lo guardás vos.
-- **Conexiones que hace la app:** para mostrar música se conecta desde tu PC a YouTube (API oficial de búsqueda y reproductor oficial), a Apple Music (tendencias y rankings), y a la radio que elijas. Esos servicios ven tu dirección IP como cualquier sitio que visitás, y aplican sus propias políticas de privacidad.
+- **Conexiones que hace la app:** para mostrar música se conecta desde tu PC a YouTube (API oficial de búsqueda y reproductor oficial), a Apple Music (tendencias y rankings), a la radio que elijas y, solo si abrís la letra, a LRCLIB (se envían el artista y el título de la canción). Esos servicios ven tu dirección IP como cualquier sitio que visitás, y aplican sus propias políticas de privacidad.
 - **Clave de YouTube:** queda guardada solo en tu PC, no se incluye al exportar y se envía únicamente a Google para hacer las búsquedas. Google trata esas búsquedas según su [Política de Privacidad](https://policies.google.com/privacy). Para dejar de usarla, quitala desde tu perfil; también podés borrarla o revocarla en Google Cloud Console.
 - **Aviso de versión nueva:** al abrirse, Bruma consulta a GitHub cuál es la última versión publicada. Esa consulta solo lleva el número de versión que tenés instalada.
 - **Instalación:** si tu PC no tiene Microsoft WebView2, el instalador lo descarga desde Microsoft.

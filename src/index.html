@@ -17,7 +17,20 @@ header{padding:15px 3%;gap:2.5vw}nav{gap:4px}main{margin:23px auto;width:94%;gap
 @media(max-width:1140px){nav button{font-size:0;gap:0}.row span{display:none}.row{gap:6px}.row img,.tile{width:54px}.row button{padding:5px}.switch button{padding:8px 10px}.hero{padding:22px}}
 #mini{font-size:13px;padding:5px 10px;color:var(--accent);background:#302a40}
 /* Modo mini: una tira compacta con portada, título y controles */
-body.mini header,body.mini section,body.mini .tag,body.mini #link,body.mini #extras,body.mini #saved,body.mini #msg,body.mini aside h2,body.mini #queue{display:none}
+/* Letra sincronizada */
+#lyrics{margin:-4px 0 14px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff10;padding:4px 4px 8px}
+#lyricsText{position:relative;max-height:230px;overflow-y:auto;padding:16px 14px;scrollbar-width:thin}
+#lyricsText.sync{height:230px;padding:96px 14px;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+#lyricsText p{padding:5px 0;font-size:16px;font-weight:600;line-height:1.35;color:#ffffff4a;cursor:pointer;transition:color .25s,transform .25s;transform-origin:left center}
+#lyricsText p:hover{color:#ffffffb0}
+#lyricsText p.now{color:#fff;transform:scale(1.04);text-shadow:0 0 18px #c1abff66}
+#lyricsText p.plain{cursor:default;color:#e6e0f0;font-weight:500;font-size:15px;padding:2px 0}
+#lyricsText p.empty{cursor:default;color:var(--dim);font-size:13px;font-weight:500}
+#lyrics small{display:block;text-align:right;padding:4px 12px 0;color:var(--dim);font-size:11px}
+#lyrics small a{color:var(--accent)}
+#lyricsButton{font-size:12px;padding:8px 11px;gap:6px;font-weight:600}
+#lyricsButton svg{width:16px;height:16px}
+body.mini header,body.mini section,body.mini #lyrics,body.mini .tag,body.mini #link,body.mini #extras,body.mini #saved,body.mini #msg,body.mini aside h2,body.mini #queue{display:none}
 body.mini{overflow:hidden}
 body.mini main{display:block;width:100%;margin:0;padding:0}
 body.mini aside{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 11px;align-items:center;align-content:center;position:relative;top:0;max-height:none;overflow:hidden;border:none;border-radius:0;padding:10px;height:100vh}
@@ -203,9 +216,9 @@ body.mini #me{display:none}
 <h2 id=heading></h2>
 <div id=favbar hidden><button id=toYoutube></button><span class=muted id=favnote role=status></span></div>
 <div id=collection hidden><span id=description class=muted></span><button class=pill id=allPlay></button><button id=allShuffle></button></div><div id=list></div><div id=help>Espacio · Pausa　 / · Buscar　 Alt + ← → · Cambiar tema</div></section>
-<aside><div class=flex><b class=tag>REPRODUCTOR</b><a id=link target=_blank rel=noopener>YouTube <i data-i=out></i></a></div><div id=screen><img id=cover alt=""><div id=video></div></div><audio hidden id=audio controls></audio><div id=msg role=status></div><div class=flex><div class=info><h3 id=song></h3><div class=muted id=artist></div></div><button id=heart title=Favoritos></button></div><div class=controls id=controls></div><div id=extras class=flex><button id=mute aria-label="Silenciar o activar sonido"></button><input id=level aria-label="Volumen" type=range value=75 min=0 max=100><label id=sleep title="Temporizador de apagado"><i data-i=clock></i><span id=left></span><select id=timer aria-label="Temporizador de apagado"><option value=0>Sin temporizador</option><option value=15>Pausar en 15 min</option><option value=30>Pausar en 30 min</option><option value=60>Pausar en 1 h</option></select></label></div><div id=saved role=status></div><h2 class=flex>A continuación <button id=clear>Vaciar</button></h2><div id=queue></div></aside></main>
+<aside><div class=flex><b class=tag>REPRODUCTOR</b><a id=link target=_blank rel=noopener>YouTube <i data-i=out></i></a></div><div id=screen><img id=cover alt=""><div id=video></div></div><audio hidden id=audio controls></audio><div id=msg role=status></div><div class=flex><div class=info><h3 id=song></h3><div class=muted id=artist></div></div><button id=heart title=Favoritos></button></div><div class=controls id=controls></div><div id=extras class=flex><button id=mute aria-label="Silenciar o activar sonido"></button><input id=level aria-label="Volumen" type=range value=75 min=0 max=100><label id=sleep title="Temporizador de apagado"><i data-i=clock></i><span id=left></span><select id=timer aria-label="Temporizador de apagado"><option value=0>Sin temporizador</option><option value=15>Pausar en 15 min</option><option value=30>Pausar en 30 min</option><option value=60>Pausar en 1 h</option></select></label></div><div id=lyrics hidden><div id=lyricsText></div><small>Letra: <a href=https://lrclib.net target=_blank rel=noopener>LRCLIB</a></small></div><div id=saved role=status></div><h2 class=flex>A continuación <button id=clear>Vaciar</button></h2><div id=queue></div></aside></main>
 <div id=actions hidden></div><script>
-const $=id=>document.getElementById(id), paths={user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',left:'M15 5l-7 7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
+const $=id=>document.getElementById(id), paths={lyrics:'M4 6h11M4 10h11M4 14h7M4 18h5m12-2.5V8l-5 1.5v7.5m5-1.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-5 1.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',left:'M15 5l-7 7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l11-7ZM19 5v14',prev:'M19 5v14L8 12ZM5 5v14',plus:'M4 7h14M4 12h9M4 17h6M18 13v8m-4-4h8',out:'M14 4h6v6m0-6L10 14m0-10H4v16h16v-6',repeat:'M4 11V7h16l-4-4m4 10v4H4l4 4',shuffle:'M3 6h4l10 12h4l-3-3m0 6 3-3M3 18h4l3-4m4-5 3-3h4l-3-3m0 6 3-3'}
 function icon(k,fill=false){return '<svg viewBox="0 0 24 24" fill="'+(fill||['play','pause','next','prev'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.i))
 function btn(k,label,fn,box,show=false){let b=document.createElement('button');b.dataset.icon=k;b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon(k)+(show?label:'');b.onclick=e=>{e.stopPropagation();fn()};box.append(b);return b}
@@ -417,7 +430,7 @@ let id=++sessionToken;clearTimeout(skipTimer);clearTimeout(preloadTimer);if(read
 if(!pos)localStorage.removeItem('resume')
 if(remember&&current&&current.id!==t.id)back.push(current)
 audio.pause();audio.removeAttribute('src');audio.load();if(blob)URL.revokeObjectURL(blob)
-current=t;seek=pos;loaded=true;miniShape();sync();highlight();state(false);$('msg').textContent='';$('saved').textContent='';document.querySelector('aside').scrollTop=0
+current=t;seek=pos;loaded=true;miniShape();sync();loadLyrics();highlight();state(false);$('msg').textContent='';$('saved').textContent='';document.querySelector('aside').scrollTop=0
 if(t.kind){
 stopVideo()
 try{let data=t.kind==='file'?await storeFile('get',t.id):null;if(id!==sessionToken)return
@@ -661,9 +674,89 @@ $('toYoutube').onclick=async()=>{
  // Si hubo que buscar, el navegador ya no deja abrir la ventana sin otro clic.
  if(searched)b.innerHTML=icon('out')+'Abrir la lista en YouTube';else openYoutubeList()
 }
+// Letra sincronizada. Se pide a LRCLIB (lrclib.net) solo con el panel abierto, de a un pedido por vez, y queda guardada en esta PC.
+const LYRICS_CLIENT='Bruma (https://github.com/nazareno11414/bruma)'
+let lyricsOn=localStorage.lyricsOn==='1',lyricsId=null,lyricsLines=[],lyricsAt=-1,lyricsTimer,lyricsWait=0,lyricsHold=0
+const lyricsCache=new Map(saved('lyricsCache')),lyricsBox=$('lyricsText')
+const lyricsButton=btn('lyrics','Letra',toggleLyrics,$('extras'),true);lyricsButton.id='lyricsButton'
+function toggleLyrics(){lyricsOn=!lyricsOn;localStorage.lyricsOn=lyricsOn?'1':'0';paintLyrics();if(lyricsOn)loadLyrics()}
+function paintLyrics(){$('lyrics').hidden=!lyricsOn;lyricsButton.classList.toggle('on',lyricsOn);lyricsButton.setAttribute('aria-pressed',String(lyricsOn))}
+function lyricsMessage(s){lyricsLines=[];lyricsAt=-1;lyricsBox.classList.remove('sync');lyricsBox.replaceChildren(element('p','empty',s))}
+function videoOn(){return !!current&&!current.kind&&ready&&player?.getVideoData?.()?.video_id===recording(current)}
+function nowAt(){return current.kind?audio.currentTime:videoOn()?player.getCurrentTime():0}
+function lengthOf(){let d=current.kind?audio.duration:videoOn()?player.getDuration():0;if(d>0&&isFinite(d))return d;let m=String(current.time||'').match(/^(?:(\d+):)?(\d+):(\d\d)$/);return m?(+(m[1]||0))*3600+(+m[2])*60+(+m[3]):0}
+function jump(s){if(current.kind)audio.currentTime=s;else if(videoOn())player.seekTo(s,true)}
+// Artista y título probables. Los videos suelen llamarse "Artista - Canción (Video Oficial)".
+function lyricsQuery(t){
+ const tidy=s=>String(s||'').replace(/\s*[\(\[][^\)\]]*(official|oficial|video|visuali[sz]er|audio|lyric|letra|hd|4k|mv|remaster|en vivo|live)[^\)\]]*[\)\]]/gi,'').replace(/\s+\(?(ft\.?|feat\.?|featuring)\s.*$/i,'').replace(/\s*\|.*$/,'').replace(/["“”]/g,'').trim()
+ const first=s=>s.split(/,|&|\s+x\s+/i)[0].trim()
+ if(t.art)return{artist:first(tidy(t.artist)),track:tidy(t.title)}
+ let s=tidy(t.title),m=s.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+ if(m)return{artist:first(m[1]),track:m[2].trim()}
+ return{artist:t.kind?'':String(t.artist||'').replace(/vevo$|\s*-\s*topic$|official/gi,'').trim(),track:s}
+}
+async function lrclib(params){
+ if(Date.now()<lyricsWait)throw Error('espera')
+ let r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(params),{headers:{'Lrclib-Client':LYRICS_CLIENT}})
+ // LRCLIB pide respetar Retry-After, con un poco de azar para no volver todos juntos.
+ if(r.status===429||r.status===503){lyricsWait=Date.now()+(+r.headers.get('Retry-After')||30)*1000*(1+Math.random()*.3);throw Error('espera')}
+ if(!r.ok)throw Error('lrclib')
+ return r.json()
+}
+// Solo se sincroniza si la duración coincide: si el video tiene intro o es otra versión, los tiempos no servirían.
+function pickLyrics(list,len,loose){
+ let ok=(Array.isArray(list)?list:[]).filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics))
+ let near=len?ok.filter(x=>Math.abs(x.duration-len)<=4):[],best=near.find(x=>x.syncedLyrics)||near[0]
+ if(best)return{s:best.syncedLyrics||null,p:best.plainLyrics||null}
+ let any=loose&&(ok.find(x=>x.plainLyrics)||ok[0])
+ return any?{s:null,p:any.plainLyrics||null,loose:1}:null
+}
+async function loadLyrics(){
+ const t=current,id=t?.id;if(!lyricsOn||!t||id===lyricsId)return
+ lyricsId=id;clearTimeout(lyricsTimer)
+ if(t.kind==='radio'){lyricsMessage('Las radios no tienen letra.');return}
+ let c=lyricsCache.get(id)
+ if(c&&(c.s||c.p||Date.now()-c.at<7*864e5)){showLyrics(c);return}
+ lyricsMessage('Buscando la letra…')
+ // Una pausa corta: si pasás varios temas seguidos, no se pide la letra de cada uno.
+ await new Promise(r=>lyricsTimer=setTimeout(r,1500));if(current.id!==id||!lyricsOn){if(lyricsId===id)lyricsId=null;return}
+ for(let i=0;i<10&&!lengthOf()&&current.id===id;i++)await new Promise(r=>setTimeout(r,500))
+ if(current.id!==id)return
+ let q=lyricsQuery(t),len=lengthOf(),found=null
+ if(!q.track){lyricsMessage('No encontré la letra de esta canción.');return}
+ try{
+  if(q.artist)found=pickLyrics(await lrclib({track_name:q.track,artist_name:q.artist}),len,true)
+  if(!found&&current.id===id)found=pickLyrics(await lrclib({q:(q.artist+' '+q.track).trim()}),len,false)
+ }catch(e){if(current.id===id){lyricsId=null;lyricsMessage(e.message==='espera'?'LRCLIB está ocupado. Cerrá y abrí la letra en un rato.':'No se pudo buscar la letra. Revisá tu conexión.')}return}
+ if(current.id!==id)return
+ c=Object.assign({at:Date.now()},found)
+ lyricsCache.delete(id);lyricsCache.set(id,c);while(lyricsCache.size>80)lyricsCache.delete(lyricsCache.keys().next().value)
+ remember('lyricsCache',Array.from(lyricsCache));showLyrics(c)
+}
+function showLyrics(c){
+ lyricsLines=[];lyricsAt=-1
+ if(c.s){for(let row of c.s.split('\n')){let text=row.replace(/\[[^\]]*\]/g,'').trim();for(let m of row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g))lyricsLines.push({t:+m[1]*60+ +m[2],text})}lyricsLines.sort((a,b)=>a.t-b.t)}
+ lyricsBox.classList.toggle('sync',lyricsLines.length>0)
+ if(lyricsLines.length)lyricsBox.replaceChildren(...lyricsLines.map(l=>{let p=element('p','',l.text||'♪');p.title='Ir a este momento';p.onclick=()=>{lyricsHold=0;jump(l.t)};return p}))
+ else if(c.p){lyricsBox.replaceChildren(...c.p.split('\n').map(s=>element('p','plain',s||'\u00a0')));if(c.loose)lyricsBox.prepend(element('p','empty','Letra sin sincronizar: puede no coincidir con esta versión.'))}
+ else{lyricsMessage('No encontré la letra de esta canción.');return}
+ lyricsBox.scrollTop=0;followLyrics()
+}
+function followLyrics(){
+ if(!lyricsOn||!lyricsLines.length)return
+ let now=nowAt()+.25,i=-1
+ for(let k=0;k<lyricsLines.length&&lyricsLines[k].t<=now;k++)i=k
+ if(i===lyricsAt)return
+ const lines=lyricsBox.children;lines[lyricsAt]?.classList.remove('now');lyricsAt=i
+ const el=lines[i];if(!el)return;el.classList.add('now')
+ // Si estás leyendo más abajo o más arriba, se espera un poco antes de volver a la línea actual.
+ if(Date.now()>lyricsHold)lyricsBox.scrollTo({top:el.offsetTop-lyricsBox.clientHeight/2+el.clientHeight/2,behavior:'smooth'})
+}
+for(let ev of ['wheel','touchmove'])lyricsBox.addEventListener(ev,()=>lyricsHold=Date.now()+4000,{passive:true})
+setInterval(followLyrics,250)
 let last=saved('session'),resume=saved('resume');let initial=cached('trend-ar').items;current=last.current||initial[0];queue=last.queue||initial.slice(1)
 if(resume.id===current.id&&resume.p>4){seek=resume.p;$('saved').textContent='Retomar en '+Math.floor(seek/60)+':'+String(Math.floor(seek%60)).padStart(2,'0')}
-sync();view(0)
+sync();view(0);paintLyrics();loadLyrics()
 // Aviso de versión nueva: si la consulta falla, no se muestra nada.
 setTimeout(()=>fetch('/version').then(r=>r.json()).then(v=>{if(v.update&&String(v.url).startsWith('https://github.com/')){$('update').href=v.url;$('update').title='Bruma '+v.latest;$('update').hidden=false}}).catch(()=>{}),3000)
 </script></html>
