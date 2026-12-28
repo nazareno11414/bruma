@@ -62,6 +62,7 @@ Si tu asistente solo conversa y no puede ejecutar nada, pegale el mismo texto y 
 ## Qué hace
 
 - Muestra las tendencias de video en Argentina y lo más escuchado en 19 países.
+- Con tu clave de YouTube, suma las tendencias de música de YouTube en Argentina, que cambian varias veces por día. Se renuevan cada hora.
 - Explora por género y arma una portada que se renueva sola.
 - Busca con la API oficial de YouTube, usando tu propia clave, y reproduce con el reproductor oficial de YouTube.
 - "Mix infinito": una cola que se va completando sola.
@@ -152,7 +153,7 @@ Bruma busca y reproduce canciones con la API oficial de YouTube. Para eso cada p
 
 Sin clave se pueden ver las tendencias y los rankings, escuchar las radios y tus propios audios, y volver a reproducir canciones que ya habías escuchado. Para buscar o reproducir una canción nueva hace falta la clave.
 
-Google da 10.000 unidades gratis por día y cada búsqueda gasta unas 100, así que alcanza para cerca de 100 búsquedas o canciones nuevas diarias. Las canciones que ya escuchaste no vuelven a gastar. La cuota se renueva cada día.
+Google da 10.000 unidades gratis por día y cada búsqueda gasta unas 100, así que alcanza para cerca de 100 búsquedas o canciones nuevas diarias. Las canciones que ya escuchaste no vuelven a gastar. La fila de tendencias de YouTube gasta 1 unidad por hora, unas 24 por día. La cuota se renueva cada día.
 
 Al usar la búsqueda aceptás las [Condiciones del Servicio de YouTube](https://www.youtube.com/t/terms). Bruma usa los Servicios de API de YouTube.
 

@@ -80,6 +80,19 @@ async function officialSearch(q,key){
  }catch{}
  return found.map(x=>({id:x.id.videoId,title:plain(x.snippet.title),artist:plain(x.snippet.channelTitle),time:times[x.id.videoId]||''}))
 }
+// Tendencias de música de YouTube en Argentina (la lista "más populares" de la categoría Música).
+// Cuesta 1 unidad de la cuota diaria de 10.000; una búsqueda cuesta 100.
+function ytTrack(v){
+ const s=v.snippet||{},raw=plain(s.title),channel=plain(s.channelTitle).replace(/vevo$|\s*-\s*topic$/i,'').trim()
+ let text=raw.replace(/\s*[([][^)\]]*(official|oficial|video|visuali[sz]er|audio|lyric|letra|hd|4k|mv)[^)\]]*[)\]]/gi,'').trim()
+ let m=text.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+ return {id:v.id,title:m?m[2].trim():text,artist:m?m[1].trim():channel,time:isoClock(v.contentDetails&&v.contentDetails.duration)}
+}
+async function musicChart(key){
+ const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&chart=mostPopular&videoCategoryId=10&regionCode=AR&maxResults=30',{headers:{'X-Goog-Api-Key':key}})
+ if(!r.ok)throw Error(String(r.status))
+ return ((await r.json()).items||[]).filter(v=>/^[\w-]{11}$/.test(v.id)).map(ytTrack).filter(t=>t.title)
+}
 function youtube(q){
  let k=q.trim().replace(/\s+/g,' ').toLowerCase(),hit=queryCache.get(k)
  if(hit&&Date.now()-hit.at<900000)return Promise.resolve(hit.data)
@@ -97,12 +110,15 @@ function youtube(q){
 async function feed(key){
  const prior=cached(key)
  // Las selecciones por género se buscan en YouTube y gastan cuota de la clave: se guardan una semana.
- if(prior&&Date.now()-prior.at<(queryGenre[key]?604800000:1800000))return prior
+ if(prior&&Date.now()-prior.at<(queryGenre[key]?604800000:key==='ytchart-ar'?3600000:1800000))return prior
  if(pending.has(key))return pending.get(key)
  let req=(async()=>{
  try{
  let data
- if(queryGenre[key]){
+ if(key==='ytchart-ar'){
+ const k=apiKey();if(!k)throw Error('sin-clave')
+ data={items:await musicChart(k),date:new Date().toISOString()}
+ }else if(queryGenre[key]){
  let found=await youtube(queryGenre[key])
  let tracks=found.filter(t=>t.time&&!t.time.match(/^\d+:\d+:/)&&parseInt(t.time)<12)
  if(key==='yt-nacional')tracks=home.slice(0,6).concat(tracks)
@@ -115,7 +131,7 @@ async function feed(key){
  if(!data.items.length)throw Error()
  data.at=Date.now()
  memory.set(key,data)
- if(key==='trend-ar'||key==='top-ar'||queryGenre[key])remember('chart_'+key,data)
+ if(key==='trend-ar'||key==='top-ar'||key==='ytchart-ar'||queryGenre[key])remember('chart_'+key,data)
  return data
  }catch(e){if(prior)return prior;throw e}
  finally{pending.delete(key)}
@@ -124,6 +140,7 @@ async function feed(key){
 }
 function source(key,v){
  if(key.startsWith('yt-'))return 'Selección de YouTube'
+ if(key==='ytchart-ar'){const d=new Date(v.date);return 'YouTube · Música'+(isNaN(+d)?'':' · actualizado '+d.toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}
  const type=key.startsWith('trend-')?'Apple Music · Videos':key.startsWith('top-')?'Apple Music':'iTunes · '+markets[key.split('-')[1]]
  let d=String(v.date||'').includes('EST')||String(v.date||'').includes('EDT')?new Date(v.date.slice(0,10)+'T12:00:00'):new Date(v.date)
  return type+(isNaN(+d)?'':' · '+d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}))
@@ -216,6 +233,18 @@ function showTrending(v){
  trendTracks=v.items
  shelf($('trends'),'Tendencias en Argentina',v.items,source('trend-ar',v),'trend-ar',true)
 }
+// La fila de YouTube aparece solo con clave conectada; si falla, queda la última lista guardada.
+function showYtTrends(v){
+ const box=$('ytTrends')
+ if(!v||!v.items?.length){box.hidden=true;return}
+ box.hidden=false;shelf(box,'Tendencias de música en YouTube',v.items,source('ytchart-ar',v),'ytchart-ar',true)
+}
+function ytTrendsRefresh(force=false){
+ if(!apiKey()){$('ytTrends').hidden=true;return}
+ const v=cached('ytchart-ar');if(v&&$('ytTrends').hidden)showYtTrends(v)
+ if(force){memory.delete('ytchart-ar');localStorage.removeItem('chart_ytchart-ar')}
+ if(force||!v||Date.now()-(v.at||0)>3600000)feed('ytchart-ar').then(next=>{if(next!==v||force)showYtTrends(next)}).catch(()=>{})
+}
 function showRank(key,v){
  topTracks=v.items
  const box=$('ranking'),desc=source(key,v),name='Lo más escuchado'
@@ -285,6 +314,7 @@ function homeScreen(){
  marketPicker.onchange=()=>rankFor(marketPicker.value)
  showTrending(cached('trend-ar'));showRank('top-ar',cached('top-ar'))
  feed('trend-ar').then(v=>{if(v.items!==trendTracks)showTrending(v)}).catch(()=>{})
+ ytTrendsRefresh()
  rankFor(markets[localStorage.market]?localStorage.market:'ar')
  $('feedEnd').onclick=more
  new IntersectionObserver(x=>{if(x[0].isIntersecting)more()},{rootMargin:'280px'}).observe($('feedEnd'))
@@ -293,6 +323,7 @@ function homeScreen(){
  document.querySelectorAll('.rail').forEach(r=>r._set?.())
  if(Date.now()-(cached('trend-ar').at||0)>1800000)feed('trend-ar').then(showTrending).catch(()=>{})
  if(Date.now()-(cached('top-'+marketPicker.value)?.at||0)>1800000)rankFor(marketPicker.value)
+ ytTrendsRefresh()
  }
  repeatShelf();highlight()
 }

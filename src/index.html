@@ -210,7 +210,7 @@ body.mini #me{display:none}
 <main><section><div id=bar class=flex><div class=switch><button id=videos>Descubrir</button><button id=sounds>Solo audio</button><button id=lists>Mis listas</button></div><button id=mix><i data-i=shuffle></i><span>Mix infinito</span></button></div>
 <div id=sound hidden><div class=tag>BIBLIOTECA　 /　 SIN VIDEO</div><h1>Tu música</h1><p>Arrastrá tus audios acá o elegí archivos. Se guardan en esta PC.</p><input hidden multiple id=files type=file accept="audio/*,.flac,.m4a,.ogg,.wav,.mp3"><button class=pill id=add>＋ Importar música</button> <button id=radio>Radios en vivo</button></div>
 <div id=filters hidden></div><div id=intro>
-<div id=genres></div><div id=trends></div><div id=ranking></div><div id=again hidden></div><div id=stream></div><button id=feedEnd>Descubrir más</button>
+<div id=genres></div><div id=trends></div><div id=ytTrends hidden></div><div id=ranking></div><div id=again hidden></div><div id=stream></div><button id=feedEnd>Descubrir más</button>
 </div>
 <button id=back hidden>‹　Volver al inicio</button>
 <h2 id=heading></h2>
@@ -537,6 +537,7 @@ function homeRefresh(){
  const key='top-'+marketPicker.value
  if(Date.now()-(cached('trend-ar').at||0)>1800000)feed('trend-ar').then(showTrending).catch(()=>{})
  if(Date.now()-(cached(key)?.at||0)>1800000)rankFor(marketPicker.value)
+ ytTrendsRefresh()
 }
 setInterval(homeRefresh,5*60000)
 document.addEventListener('visibilitychange',homeRefresh)
@@ -636,11 +637,11 @@ function editProfile(toKey=false){
   if(!/^[\w-]{30,60}$/.test(k)){q('keystatus').textContent='Eso no parece una clave de la API de YouTube.';return false}
   let ok=false
   q('keystatus').textContent='Probando la clave…';q('keysave').disabled=true
-  try{await officialSearch('musica',k);localStorage.ytKey=k;keyState();ok=true;q('keystatus').textContent='La clave funciona. Ya podés buscar y reproducir.'}
+  try{await officialSearch('musica',k);localStorage.ytKey=k;keyState();ok=true;q('keystatus').textContent='La clave funciona. Ya podés buscar y reproducir.';ytTrendsRefresh(true)}
   catch(e){q('keystatus').textContent=e.message==='403'?'Google rechazó la clave: revisá que la API "YouTube Data API v3" esté habilitada y que quede cuota.':e.message==='400'?'Google no reconoce esa clave.':'No se pudo probar la clave. Revisá tu conexión.'}
   q('keysave').disabled=false;return ok
  }
- q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();q('keystatus').textContent='Clave quitada. Sin clave no se puede buscar ni reproducir canciones nuevas.'}
+ q('keydrop').onclick=()=>{localStorage.removeItem('ytKey');keyState();ytTrendsRefresh();q('keystatus').textContent='Clave quitada. Sin clave no se puede buscar ni reproducir canciones nuevas.'}
  q('cancel').onclick=()=>d.close()
  // "Guardar" también guarda una clave pegada y sin probar; si Google la rechaza, la ventana queda abierta con el motivo.
  q('save').onclick=async()=>{profile.name=name.value.trim();profile.photo=draft.photo;remember('profile',profile);paintProfile();if(q('key').value.trim()&&!await q('keysave').onclick())return;d.close()}
